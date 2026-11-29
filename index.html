@@ -63,6 +63,7 @@ select,input{background:var(--bg);color:var(--text);flex:1;min-width:0;width:100
 .big{font-size:56px;font-weight:700;margin:4px 0}
 ol{padding-left:22px;margin:8px 0}li{margin:4px 0}
 a{color:var(--ink)}.foot{text-align:center;line-height:2;margin-bottom:72px}
+.me{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:currentColor}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);max-width:528px;margin:0 auto;background:var(--text);color:var(--bg);padding:14px 16px;border-radius:12px;font-size:15px}
 .brand{display:flex;align-items:center;gap:12px;margin:8px 0 16px}
 .brand h1{margin:0}
@@ -203,7 +204,7 @@ function home(){view='home';
     <div class="row"><button class="primary" onclick="addFromField()">Hinzufügen</button></div></div>
   <button class="sec" onclick="document.getElementById('file').click()">Aus Datei importieren (CSV)</button>
   <p class="muted" style="text-align:center">Dein Lernstand bleibt nur auf diesem Gerät.</p>
-  <p class="muted foot"><a href="anleitung.html">Installationsanleitung</a> · <a href="https://github.com/mllsm66/woordjes-app" target="_blank" rel="noopener">GitHub</a><br>© 2026 Ben Müllers</p>`;
+  <p class="muted foot"><a href="anleitung.html">Installationsanleitung</a> · <a href="https://github.com/mllsm66/woordjes-app" target="_blank" rel="noopener">GitHub</a><br>© 2026 <a class="me" href="https://www.linkedin.com/in/bemu66" target="_blank" rel="noopener">Ben Müllers</a></p>`;
 }
 window.setDir=(n,v)=>{db.decks[n].dir=v;save()};
 window.del=(n,b)=>{if(b.dataset.sure){delete db.decks[n];save();home();toast(`„${n}“ gelöscht.`)}
