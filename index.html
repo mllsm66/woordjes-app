@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Woordjes">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-512.png">
+<title>Woordjes</title>
+<style>
+/* Gelb = Buttons/Flächen (mit dunkler Schrift). --ink = gelblicher Text, dunkel genug für Kontrast. */
+:root{--bg:#f2f2f7;--card:#fff;--text:#1c1c1e;--muted:#5f5f66;--line:#d1d1d6;--accent:#facc15;--on:#1c1c1e;--ink:#854d0e;
+  --sky:#0ea5e9;--ok:#1e7d32;--bad:#c62828;--grade-text:#fff;
+  font:17px/1.4 -apple-system,BlinkMacSystemFont,system-ui,Roboto,"Segoe UI",sans-serif;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#f2f2f7;--muted:#a1a1a8;--line:#38383a;--ink:#facc15;
+  --sky:#38bdf8;--ok:#4ade80;--bad:#f87171;--grade-text:#000}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);-webkit-text-size-adjust:100%;
+  padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 16px)}
+main{max-width:560px;margin:0 auto}
+h1{font-size:34px;margin:8px 0 16px;letter-spacing:-.5px}
+h2{font-size:22px;margin:0 0 4px}
+.muted{color:var(--muted);font-size:15px}
+.box{background:var(--card);border-radius:14px;padding:16px;margin:0 0 16px}
+button,select,input{font:inherit;min-height:50px;border-radius:12px;border:0;padding:0 16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.primary{background:var(--accent);color:var(--on);font-weight:600;width:100%}
+.plain{background:transparent;color:var(--ink);font-weight:500}
+.sec{background:var(--bg);color:var(--text);width:100%}
+select,input{background:var(--bg);color:var(--text);flex:1;min-width:0;width:100%}
+.row{display:flex;gap:8px;margin-top:10px}
+.row>*{flex:1}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin:10px 0 6px}
+.bar i{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px;color:var(--muted)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:5px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:16px}
+.prog i{display:block;height:100%;background:var(--accent);transition:width .2s}
+.flash{background:var(--card);border-radius:20px;min-height:44vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;width:100%;color:var(--text)}
+.lang{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.rep{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:999px;background:var(--bg);font-size:15px;font-weight:600}
+.word{font-size:34px;font-weight:600;margin:14px 0 10px;word-break:break-word}
+.ans{border-top:1px solid var(--line);padding-top:14px;margin-top:6px;width:100%;display:flex;flex-direction:column;gap:6px}
+.ans b{font-size:28px;font-weight:600;color:var(--ink);word-break:break-word}
+.grade{display:flex;gap:12px;margin-top:16px}
+.grade button{flex:1;min-height:64px;font-weight:600;font-size:19px;color:var(--grade-text)}
+.no{background:var(--bad)}.yes{background:var(--ok)}
+.grade button:disabled{opacity:.35}
+.cheer{font-size:28px;line-height:1.2;margin:8px 0 16px}
+.big{font-size:56px;font-weight:700;margin:4px 0}
+ol{padding-left:22px;margin:8px 0}li{margin:4px 0}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);max-width:528px;margin:0 auto;background:var(--text);color:var(--bg);padding:14px 16px;border-radius:12px;font-size:15px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="file" accept=".csv,.txt,.tsv,text/csv,text/plain" hidden>
+<script>
+{
+const KEY='woordjes-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const js=s=>esc(JSON.stringify(s)); // sicher in onclick="..."
+let db;try{db=JSON.parse(localStorage.getItem(KEY))||{decks:{}}}catch{db={decks:{}}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch{toast('Speichern fehlgeschlagen – ist der Speicher voll?')}};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,4000)};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(view==='home')home()});
+
+// Karte: q=NL, a=DE, l=Lektion, b=Stufe 0..3, n=wie oft schon abgefragt
+const status=c=>!c.n?'unbearbeitet':c.b===0?'falsch':c.b>=3?'sicher':'gewusst';
+const KEYS=['sicher','gewusst','falsch','unbearbeitet'];
+const COLORS={sicher:'var(--sky)',gewusst:'var(--ok)',falsch:'var(--bad)',unbearbeitet:'var(--line)'};
+const LABEL={sicher:'Sicher',gewusst:'Gewusst',falsch:'Nicht gewusst',unbearbeitet:'Unbearbeitet'};
+let view='home';
+
+// ---------- Import ----------
+function parseCSV(t){
+  t=t.replace(/^﻿/,'');
+  const first=t.split(/\r?\n/)[0];
+  const sep=[';','\t',','].reduce((a,b)=>first.split(b).length>first.split(a).length?b:a);
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;
+    else if(c===sep){row.push(f);f=''}
+    else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}
+    else if(c!=='\r')f+=c}
+  row.push(f);rows.push(row);
+  const out=rows.map(r=>r.map(s=>s.trim())).filter(r=>r[0]&&r[1]);
+  if(out[0]&&/niederl|nederl|deutsch|duits|^nl$|^de$/i.test(out[0].join(' ')))out.shift();
+  return out;
+}
+function importDeck(name,rows){
+  if(!rows.length)return toast('Keine Vokabeln gefunden. Format: Niederländisch;Deutsch;Lektion');
+  const old=db.decks[name],keep={};
+  if(old)old.cards.forEach(c=>keep[c.q+'|'+c.a]=c);
+  const cards=rows.map(([q,a,l])=>{const k=keep[q+'|'+a];return{q,a,l:l||'',b:k?k.b:0,n:k?k.n:0}});
+  db.decks[name]={name,cards,session:old?old.session:null,dir:old?old.dir:'nl'};
+  if(old&&old.session&&old.session.ids.some(i=>i>=cards.length))db.decks[name].session=null;
+  save();home();
+  toast(`„${name}“: ${cards.length} Vokabeln ${old?'aktualisiert – dein Fortschritt bleibt':'hinzugefügt'}.`);
+}
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;
+  f.arrayBuffer().then(b=>{let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{t=new TextDecoder('windows-1252').decode(b)}
+    importDeck(f.name.replace(/\.[^.]+$/,''),parseCSV(t))});e.target.value=''};
+
+// ---------- Teilen per Link (Liste steckt komprimiert im Link, kein Server) ----------
+const b64=u=>{let t='';u.forEach(x=>t+=String.fromCharCode(x));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function makeLink(d){
+  const json=JSON.stringify({v:1,n:d.name,c:d.cards.map(c=>c.l?[c.q,c.a,c.l]:[c.q,c.a])});
+  const z=await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();
+  return location.origin+location.pathname+'#l='+b64(new Uint8Array(z));
+}
+async function readLink(text){
+  let t=String(text);for(let i=0;i<3&&/%23|%3D/i.test(t);i++)try{t=decodeURIComponent(t)}catch{break}
+  const m=t.match(/#l=([A-Za-z0-9_-]+)/);if(!m)throw 0;
+  const s=new Blob([unb64(m[1])]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  const o=JSON.parse(await new Response(s).text());
+  return{name:String(o.n),rows:o.c.map(r=>r.map(String))};
+}
+async function share(n,btn){
+  try{const url=await makeLink(db.decks[n]);
+    btn.closest('section').querySelector('.linkbox').innerHTML=`<p class="muted">Diesen Link z. B. in Teams posten:</p>
+      <input readonly value="${esc(url)}" onclick="this.select()" aria-label="Link zur Liste">
+      <div class="row"><button class="primary" onclick="copy(this.parentNode.previousElementSibling.value,${js('Woordjes: '+n)})">Link kopieren</button></div>`;
+  }catch{toast('Teilen geht in diesem Browser nicht.')}}
+async function copy(t,label){try{
+  if(label&&window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([t],{type:'text/plain'}),
+    'text/html':new Blob([`<a href="${esc(t)}">${esc(label)}</a>`],{type:'text/html'})})]);
+  else await navigator.clipboard.writeText(t);
+  toast(label?`Kopiert. In Teams eingefügt erscheint er als „${label}“.`:'Link kopiert.')}catch{toast('Bitte den Link markieren und manuell kopieren.')}}
+async function addFromField(){try{const{name,rows}=await readLink($('#paste').value);importDeck(name,rows)}catch{toast('Das ist kein gültiger Woordjes-Link.')}}
+
+// ---------- Übersicht ----------
+function stats(cards){const s={};KEYS.forEach(k=>s[k]=0);cards.forEach(c=>s[status(c)]++);return s}
+function statBar(cards){const s=stats(cards),n=cards.length||1;
+  return `<div class="bar" aria-hidden="true">${KEYS.map(k=>`<i style="width:${s[k]/n*100}%;background:${COLORS[k]}"></i>`).join('')}</div>
+  <div class="legend">${KEYS.map(k=>`<span><span class="dot" style="background:${COLORS[k]}"></span>${LABEL[k]} ${s[k]}</span>`).join('')}</div>`}
+function installHint(){
+  if(standalone)return'';
+  if(installEvt)return `<div class="box"><button class="primary" onclick="install()">Als App installieren</button></div>`;
+  if(ios)return `<div class="box"><h2>Als App installieren</h2><ol class="muted"><li>In <b>Safari</b> öffnen</li><li>Teilen-Symbol antippen</li><li>„Zum Home-Bildschirm“</li></ol></div>`;
+  return'';
+}
+window.install=async()=>{if(installEvt){installEvt.prompt();installEvt=null;home()}};
+function home(){view='home';
+  const decks=Object.values(db.decks);
+  $('#app').innerHTML=`<h1>Woordjes</h1>${installHint()}
+  ${decks.length?'':`<div class="box"><h2>Noch keine Vokabeln</h2>
+    <p class="muted">Öffne den Link von deiner Lehrkraft – oder füge ihn unten ein.</p>
+    <button class="plain" onclick="sample()">Beispielliste ausprobieren</button></div>`}
+  ${decks.map(d=>{const ls=[...new Set(d.cards.map(c=>c.l).filter(Boolean))],n=js(d.name),id=encodeURIComponent(d.name);
+    return `<section class="box"><h2>${esc(d.name)}</h2><div class="muted">${d.cards.length} Vokabeln</div>${statBar(d.cards)}
+    ${d.session?`<div class="row"><button class="primary" onclick="study(${n})">Weiterlernen (${d.session.i} von ${d.session.ids.length})</button></div>`:''}
+    <div class="row">
+      ${ls.length?`<select id="l-${id}" aria-label="Lektion"><option value="">Alle Lektionen</option>${ls.map(l=>`<option value="${esc(l)}">Lektion ${esc(l)}</option>`).join('')}</select>`:''}
+      <select id="n-${id}" aria-label="Anzahl Karten"><option value="10">10 Karten</option><option value="20" selected>20 Karten</option><option value="50">50 Karten</option><option value="0">Alle</option></select>
+    </div>
+    <div class="row"><select aria-label="Abfragerichtung" onchange="setDir(${n},this.value)">
+      <option value="nl"${d.dir==='nl'?' selected':''}>Niederländisch → Deutsch</option><option value="de"${d.dir==='de'?' selected':''}>Deutsch → Niederländisch</option></select></div>
+    <div class="row"><button class="${d.session?'sec':'primary'}" onclick="start(${n})">Neue Runde</button></div>
+    <div class="row"><button class="plain" onclick="share(${n},this)">Als Link teilen</button><button class="plain" onclick="del(${n},this)">Löschen</button></div>
+    <div class="linkbox"></div></section>`}).join('')}
+  <div class="box"><h2>Liste per Link hinzufügen</h2>
+    <input id="paste" placeholder="Link hier einfügen" autocomplete="off" aria-label="Link einfügen">
+    <div class="row"><button class="primary" onclick="addFromField()">Hinzufügen</button></div></div>
+  <button class="sec" onclick="$('#file').click()">Aus Datei importieren (CSV)</button>
+  <p class="muted" style="text-align:center">Dein Lernstand bleibt nur auf diesem Gerät.</p>`;
+}
+window.setDir=(n,v)=>{db.decks[n].dir=v;save()};
+window.del=(n,b)=>{if(b.dataset.sure){delete db.decks[n];save();home();toast(`„${n}“ gelöscht.`)}
+  else{b.dataset.sure=1;b.textContent='Sicher? Nochmal tippen';b.style.color='var(--bad)'}};
+
+// ---------- Lernen ----------
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+window.start=(n,ids,l)=>{const d=db.decks[n],id=encodeURIComponent(n);
+  if(!ids){l=($('#l-'+CSS.escape(id))||{}).value||'';const max=+$('#n-'+CSS.escape(id)).value;
+    const pool=d.cards.map((c,i)=>i).filter(i=>!l||d.cards[i].l===l);
+    const weak=shuffle(pool.filter(i=>status(d.cards[i])!=='sicher')),strong=shuffle(pool.filter(i=>status(d.cards[i])==='sicher'));
+    ids=weak.concat(strong);if(max)ids=ids.slice(0,max)}
+  if(!ids.length)return toast('Keine Karten in dieser Auswahl.');
+  d.session={ids,i:0,ok:[],bad:[],l:l||''};save();study(n)};
+window.study=n=>{view='study';const d=db.decks[n],s=d.session;if(s.i>=s.ids.length)return summary(n);
+  const c=d.cards[s.ids[s.i]],nl=d.dir==='nl';let shown=false;
+  $('#app').innerHTML=`<div class="top"><button class="plain" onclick="home()">Pause</button><span class="muted">Karte ${s.i+1} von ${s.ids.length}</span></div>
+  <div class="prog"><i style="width:${s.i/s.ids.length*100}%"></i></div>
+  <button class="flash" id="card" aria-live="polite">
+    <span class="lang">${nl?'Niederländisch':'Deutsch'}${c.l?' · Lektion '+esc(c.l):''}</span>
+    <span class="rep">${c.n?c.n+'. Wiederholung':'Zum ersten Mal'}</span>
+    <span class="word">${esc(nl?c.q:c.a)}</span>
+    <span class="muted" id="hint">Antippen zum Aufdecken</span>
+  </button>
+  <div class="grade"><button class="no" disabled>✗ Nicht gewusst</button><button class="yes" disabled>✓ Gewusst</button></div>`;
+  $('#card').onclick=()=>{if(shown)return;shown=true;
+    $('#hint').outerHTML=`<span class="ans"><span class="lang">${nl?'Deutsch':'Niederländisch'}</span><b>${esc(nl?c.a:c.q)}</b></span>`;
+    document.querySelectorAll('.grade button').forEach(b=>b.disabled=false)};
+  $('.no').onclick=()=>grade(n,0);$('.yes').onclick=()=>grade(n,1)};
+function grade(n,ok){const d=db.decks[n],s=d.session,id=s.ids[s.i],c=d.cards[id];
+  c.n++;c.b=ok?Math.min(c.b+1,3):0;(ok?s.ok:s.bad).push(id);s.i++;save();study(n)}
+function summary(n){view='summary';const d=db.decks[n],s=d.session,tot=s.ok.length+s.bad.length,pct=tot?Math.round(s.ok.length/tot*100):0;
+  const sure=s.ids.filter(i=>status(d.cards[i])==='sicher').length,bad=s.bad.slice(),l=s.l;
+  const scope=d.cards.filter(c=>!l||c.l===l),allSure=scope.every(c=>status(c)==='sicher');
+  d.session=null;save();
+  $('#app').innerHTML=`<h1 class="cheer">🎉 Super! Du hast ${l?'Lektion '+esc(l):'die Runde'} abgeschlossen!</h1>
+  ${allSure?`<div class="box" style="text-align:center;font-size:20px;font-weight:600">🥳 Alle Vokabeln${l?' aus Lektion '+esc(l):''} sitzen jetzt sicher!</div>`:''}
+  <div class="box" style="text-align:center"><div class="big">${pct}%</div><div class="muted">richtig in dieser Runde</div></div>
+  <div class="box"><div class="legend" style="font-size:17px;color:var(--text);flex-direction:column;gap:8px">
+    <span><span class="dot" style="background:var(--ok)"></span>${s.ok.length} gewusst</span>
+    <span><span class="dot" style="background:var(--bad)"></span>${s.bad.length} nicht gewusst</span>
+    <span><span class="dot" style="background:var(--sky)"></span>${sure} davon sicher (3× in Folge richtig)</span></div></div>
+  <div class="box"><h2>Gesamt: ${esc(n)}</h2>${statBar(d.cards)}</div>
+  ${bad.length?`<button class="primary" onclick="start(${js(n)},${js(bad)},${js(l)})">Falsche wiederholen (${bad.length})</button>`:''}
+  <div class="row"><button class="sec" onclick="home()">Zur Übersicht</button></div>`}
+window.sample=()=>importDeck('Beispiel',parseCSV(`Niederländisch;Deutsch;Lektion
+de fiets;das Fahrrad;1
+het huis;das Haus;1
+lekker;lecker;1
+de stoel;der Stuhl;1
+morgen;morgen;1
+de winkel;das Geschäft;2
+gezellig;gemütlich;2
+eigenlijk;eigentlich;2
+de vriendin;die Freundin;2
+spreken;sprechen;2`));
+
+// ---------- Link geöffnet? ----------
+async function openedLink(){
+  if(!location.hash.startsWith('#l='))return home();
+  const link=location.href;history.replaceState(null,'',location.pathname);
+  let p;try{p=await readLink(link)}catch{toast('Dieser Link ist beschädigt.');return home()}
+  // iPhone: Safari und Home-Bildschirm-App haben getrennte Speicher → Link in die App übertragen
+  if(ios&&!standalone){view='link';
+    $('#app').innerHTML=`<h1>Neue Liste</h1>
+    <div class="box"><h2>${esc(p.name)}</h2><div class="muted">${p.rows.length} Vokabeln</div></div>
+    <div class="box"><h2>So kommt sie in deine App</h2><ol>
+      <li><button class="primary" id="cp">Link kopieren</button></li>
+      <li>Noch keine App? Hier in <b>Safari</b>: Teilen-Symbol → „Zum Home-Bildschirm“</li>
+      <li>Woordjes vom Home-Bildschirm öffnen</li>
+      <li>Unten bei „Liste per Link hinzufügen“ einfügen → Hinzufügen</li></ol></div>`;
+    $('#cp').onclick=()=>copy(link);return}
+  importDeck(p.name,p.rows); // Android/PC: Browser und App teilen sich den Speicher
+}
+openedLink();
+window.share=share;window.copy=copy;window.addFromField=addFromField;window.home=home;
+}
+</script>
+</body>
+</html>

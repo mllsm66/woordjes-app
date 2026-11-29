@@ -1,0 +1,4 @@
+# Vokabellisten nie hochladen (Urheberrecht)
+*.csv
+*.tsv
+.DS_Store
