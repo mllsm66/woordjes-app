@@ -57,6 +57,7 @@ select,input{background:var(--bg);color:var(--text);flex:1;min-width:0;width:100
 .cheer{font-size:28px;line-height:1.2;margin:8px 0 16px}
 .big{font-size:56px;font-weight:700;margin:4px 0}
 ol{padding-left:22px;margin:8px 0}li{margin:4px 0}
+a{color:var(--ink)}.foot{text-align:center;line-height:2;margin-bottom:72px}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);max-width:528px;margin:0 auto;background:var(--text);color:var(--bg);padding:14px 16px;border-radius:12px;font-size:15px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -154,7 +155,8 @@ function statBar(cards){const s=stats(cards),n=cards.length||1;
 function installHint(){
   if(standalone)return'';
   if(installEvt)return `<div class="box"><button class="primary" onclick="install()">Als App installieren</button></div>`;
-  if(ios)return `<div class="box"><h2>Als App installieren</h2><ol class="muted"><li>In <b>Safari</b> öffnen</li><li>Teilen-Symbol antippen</li><li>„Zum Home-Bildschirm“</li></ol></div>`;
+  if(ios)return `<div class="box"><h2>Als App installieren</h2><ol class="muted"><li>In <b>Safari</b> öffnen</li><li>„⋯“ neben der Adresse → „Teilen“<br>(ältere iPhones: direkt das Teilen-Symbol)</li><li>„Zum Home-Bildschirm“ → „Hinzufügen“</li></ol>
+    <a href="anleitung.html">Ausführliche Anleitung</a></div>`;
   return'';
 }
 window.install=async()=>{if(installEvt){installEvt.prompt();installEvt=null;home()}};
@@ -180,7 +182,8 @@ function home(){view='home';
     <input id="paste" placeholder="Link hier einfügen" autocomplete="off" aria-label="Link einfügen">
     <div class="row"><button class="primary" onclick="addFromField()">Hinzufügen</button></div></div>
   <button class="sec" onclick="document.getElementById('file').click()">Aus Datei importieren (CSV)</button>
-  <p class="muted" style="text-align:center">Dein Lernstand bleibt nur auf diesem Gerät.</p>`;
+  <p class="muted" style="text-align:center">Dein Lernstand bleibt nur auf diesem Gerät.</p>
+  <p class="muted foot"><a href="anleitung.html">Installationsanleitung</a> · <a href="https://github.com/mllsm66/woordjes-app" target="_blank" rel="noopener">GitHub</a><br>© 2026 Ben Müllers</p>`;
 }
 window.setDir=(n,v)=>{db.decks[n].dir=v;save()};
 window.del=(n,b)=>{if(b.dataset.sure){delete db.decks[n];save();home();toast(`„${n}“ gelöscht.`)}
@@ -249,7 +252,7 @@ async function openedLink(){
     <div class="box"><h2>${esc(p.name)}</h2><div class="muted">${p.rows.length} Vokabeln</div></div>
     <div class="box"><h2>So kommt sie in deine App</h2><ol>
       <li><button class="primary" id="cp">Link kopieren</button></li>
-      <li>Noch keine App? Hier in <b>Safari</b>: Teilen-Symbol → „Zum Home-Bildschirm“</li>
+      <li>Noch keine App? Hier in <b>Safari</b>: „⋯“ → „Teilen“ → „Zum Home-Bildschirm“</li>
       <li>Woordjes vom Home-Bildschirm öffnen</li>
       <li>Unten bei „Liste per Link hinzufügen“ einfügen → Hinzufügen</li></ol></div>`;
     $('#cp').onclick=()=>copy(link);return}

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon-192.png">
+<title>Woordjes – Anleitungen</title>
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--text:#1c1c1e;--muted:#5f5f66;--line:#d1d1d6;--accent:#facc15;--on:#1c1c1e;--ink:#854d0e;
+  font:17px/1.45 -apple-system,BlinkMacSystemFont,system-ui,Roboto,"Segoe UI",sans-serif;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#f2f2f7;--muted:#a1a1a8;--line:#38383a;--ink:#facc15}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);-webkit-text-size-adjust:100%;
+  padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 16px)}
+main{max-width:640px;margin:0 auto}
+a{color:var(--ink)}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:500;text-decoration:none}
+h1{font-size:34px;line-height:1.1;margin:4px 0 8px;letter-spacing:-.5px}
+.lead{color:var(--muted);margin:0 0 24px}
+h2{font-size:22px;margin:32px 0 12px}
+.cards{display:grid;gap:12px}
+.card{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;background:var(--card);border-radius:14px;padding:16px;text-decoration:none;color:var(--text);min-height:84px}
+.card:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.card svg{width:52px;height:52px}
+.card b{font-size:19px;display:block}
+.card span{color:var(--muted);font-size:15px}
+.card .go{background:var(--accent);color:var(--on);font-weight:600;border-radius:999px;padding:8px 14px;font-size:15px;white-space:nowrap}
+.card.mine{outline:2px solid var(--accent)}
+.tag{display:inline-block;background:var(--accent);color:var(--on);font-size:12px;font-weight:700;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+.box{background:var(--card);border-radius:14px;padding:16px 16px 16px 20px}
+ol{margin:0;padding-left:20px}li{margin:6px 0}
+.foot{text-align:center;color:var(--muted);font-size:15px;line-height:2;margin-top:32px}
+@media(max-width:420px){.card{grid-template-columns:44px 1fr}.card svg{width:44px;height:44px}.card .go{grid-column:2;justify-self:start}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./">‹ Zurück zur App</a>
+<h1>Woordjes installieren</h1>
+<p class="lead">Woordjes braucht keinen App Store. Wähle dein Gerät – die Anleitung zeigt jeden Schritt.</p>
+
+<div class="cards" id="cards"></div>
+
+<h2>Für Lehrkräfte</h2>
+<div class="box"><ol>
+  <li>Vokabeln in Excel eintragen: Spalte A Niederländisch, B Deutsch, C Lektion.
+    <a href="docs/vokabel-vorlage.xlsx">Vorlage herunterladen</a></li>
+  <li>Speichern unter → <b>„CSV UTF-8 (durch Trennzeichen getrennt)“</b>.</li>
+  <li>In Woordjes „Aus Datei importieren (CSV)“ wählen.</li>
+  <li>Bei der Liste „Als Link teilen“ → „Link kopieren“ und in Teams einfügen.
+    Dort erscheint der Link als „Woordjes: <i>Listenname</i>“.</li>
+</ol></div>
+
+<p class="foot"><a href="https://github.com/mllsm66/woordjes-app" target="_blank" rel="noopener">GitHub</a><br>© 2026 Ben Müllers</p>
+</main>
+<script>
+{
+const S='fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
+const phone=`<svg viewBox="0 0 52 52" ${S}><rect x="15" y="6" width="22" height="40" rx="5"/><path d="M23 10h6"/></svg>`;
+const pc=`<svg viewBox="0 0 52 52" ${S}><rect x="7" y="10" width="38" height="25" rx="3"/><path d="M19 42h14M26 35v7"/></svg>`;
+const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
+  android=/Android/.test(ua),win=/Windows/.test(ua);
+const list=[
+  {k:'ios',t:'iPhone & iPad',d:'mit Safari',i:phone,m:ios},
+  {k:'android',t:'Android',d:'mit Chrome',i:phone,m:android},
+  {k:'windows',t:'Windows',d:'mit Microsoft Edge oder Chrome',i:pc,m:win},
+].sort((a,b)=>b.m-a.m);
+document.getElementById('cards').innerHTML=list.map(x=>`<a class="card${x.m?' mine':''}" href="docs/anleitung/woordjes-anleitung-${x.k}.pdf">
+  ${x.i}<div><b>${x.t}${x.m?'<span class="tag">Dein Gerät</span>':''}</b><span>${x.d} · PDF, 2 Seiten</span></div><span class="go">Anleitung öffnen</span></a>`).join('');
+}
+</script>
+</body>
+</html>

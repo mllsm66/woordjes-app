@@ -63,3 +63,14 @@ gehostet über GitHub Pages.
 
 **Update veröffentlichen:** Dateien ändern und in `sw.js` die Versionsnummer in
 `const CACHE = 'woordjes-…'` erhöhen, sonst sehen Geräte noch die alte Version.
+
+## Anleitungen
+
+Installationsanleitungen als PDF für iPhone, Android und Windows:
+**https://mllsm66.github.io/woordjes-app/anleitung.html**
+
+---
+
+**Quellcode:** https://github.com/mllsm66/woordjes-app
+
+© 2026 Ben Müllers. Alle Rechte vorbehalten.
