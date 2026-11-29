@@ -1,10 +1,10 @@
 {
-  "name": "Woordjes – Vokabeltrainer NL/DE",
+  "name": "Woordjes-App",
   "short_name": "Woordjes",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f2f2f7",
+  "background_color": "#facc15",
   "theme_color": "#facc15",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
