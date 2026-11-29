@@ -3,7 +3,7 @@
 Karteikarten-App für den Niederländischunterricht. Läuft auf iPhone, Android, Mac und Windows,
 ohne App Store, ohne Konto und ohne Server.
 
-**App öffnen:** https://mllsm66.github.io/woordjes-app/
+**App öffnen:** https://woordjes-app.bemu66.com/
 
 <p>
   <img src="docs/screenshots/karte-vorne.png" width="200" alt="Karteikarte, Vorderseite">
@@ -67,7 +67,7 @@ gehostet über GitHub Pages.
 ## Anleitungen
 
 Installationsanleitungen als PDF für iPhone, Android und Windows:
-**https://mllsm66.github.io/woordjes-app/anleitung.html**
+**https://woordjes-app.bemu66.com/anleitung.html**
 
 ---
 

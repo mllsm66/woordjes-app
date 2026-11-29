@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 
 REPO = pathlib.Path(sys.argv[1])
 IMG = REPO / 'docs/anleitung/img'
-URL = 'mllsm66.github.io/woordjes-app'
+URL = 'woordjes-app.bemu66.com'
 
 def img(name):
     return 'data:image/png;base64,' + base64.b64encode((IMG / name if (IMG / name).exists() else REPO / name).read_bytes()).decode()
