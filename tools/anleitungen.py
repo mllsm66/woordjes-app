@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 
 REPO = pathlib.Path(sys.argv[1])
 IMG = REPO / 'docs/anleitung/img'
-URL = 'woordjes-app.bemu66.com'
+URL = 'woordjes.de'
 
 def img(name):
     return 'data:image/png;base64,' + base64.b64encode((IMG / name if (IMG / name).exists() else REPO / name).read_bytes()).decode()
@@ -40,7 +40,7 @@ GUIDES = {
   lists=[
    ('Link in Teams antippen', 'Deine Lehrkraft schickt pro Lektion einen Link, z. B. „Woordjes: Lektion 3“. Öffnet sich die Seite innerhalb von Teams, sie über das Menü in Safari öffnen.', key('Woordjes: Lektion 3', 'link')),
    ('„Link kopieren“ tippen', 'Es erscheint die Seite „Neue Liste“. Auf dem iPhone haben Safari und die App getrennte Speicher, deshalb kommt die Liste über diesen Zwischenschritt in die App.', key('Link kopieren', 'copy', True)),
-   ('In der App einfügen', 'Woordjes vom Home-Bildschirm öffnen. Unten bei „Liste per Link hinzufügen“ ins Feld tippen, „Einfügen“ wählen, dann „Hinzufügen“.', key('Hinzufügen', primary=True)),
+   ('In der App einfügen', 'Woordjes vom Home-Bildschirm öffnen. Oben rechts „Liste importieren“ → „Aus Link importieren“, den Link einfügen und auf „Hinzufügen“ tippen.', key('Liste importieren', 'plus')),
   ],
   shots=[('ios-linkseite.png', 'Diese Seite erscheint nach dem Antippen des Links'), ('einfuegen.png', 'Hier in der App einfügen')],
   notes=['Dein Lernstand ist nur auf diesem Gerät gespeichert.',
@@ -59,12 +59,31 @@ GUIDES = {
   lists=[
    ('Link in Teams antippen', 'Deine Lehrkraft schickt pro Lektion einen Link, z. B. „Woordjes: Lektion 3“. Beim Antippen wird die Liste automatisch hinzugefügt.', key('Woordjes: Lektion 3', 'link')),
    ('Woordjes öffnen', 'Die neue Liste steht in der Übersicht, und du kannst direkt mit „Neue Runde“ loslegen.', key('Neue Runde', primary=True)),
-   ('Falls die Liste fehlt', 'Den Link in Teams lange drücken und kopieren. Dann in Woordjes bei „Liste per Link hinzufügen“ einfügen und auf „Hinzufügen“ tippen.', key('Hinzufügen', primary=True)),
+   ('Falls die Liste fehlt', 'Den Link in Teams lange drücken und kopieren. Dann in Woordjes: Oben rechts „Liste importieren“ → „Aus Link importieren“, den Link einfügen und auf „Hinzufügen“ tippen.', key('Liste importieren', 'plus')),
   ],
   shots=[('liste.png', 'So sieht eine Liste in der App aus'), ('einfuegen.png', 'Hier einfügen, falls nötig')],
   notes=['Dein Lernstand ist nur auf diesem Gerät gespeichert.',
          'Am besten immer Chrome verwenden. Andere Browser haben einen eigenen Speicher.',
          '<b>„Browserdaten löschen“ in Chrome löscht auch deinen Lernstand.</b>',
+         'Woordjes funktioniert auch ohne Internet.']),
+ 'macos': dict(
+  title='Woordjes auf dem Mac installieren', device='Mac mit Safari',
+  browser='Safari', lead='Dauert eine Minute. Kein App Store, kein Konto. Voraussetzung: macOS Sonoma 14 oder neuer.',
+  install=[
+   ('Safari öffnen', f'Gib oben die Adresse <b>{URL}</b> ein.', key('Safari')),
+   ('Zum Dock hinzufügen', 'In der Menüleiste auf „Ablage“ klicken und „Zum Dock hinzufügen …“ wählen. Alternativ: Teilen-Symbol in der Symbolleiste → „Zum Dock hinzufügen“.', key('Ablage') + key('Zum Dock hinzufügen', 'plus')),
+   ('Hinzufügen', 'Den Namen „Woordjes“ lassen und auf „Hinzufügen“ klicken.', key('Hinzufügen', primary=True)),
+   ('Woordjes starten', 'Die App liegt jetzt im Dock und im Ordner „Programme“ deines Benutzerordners. Ab jetzt immer darüber öffnen.', key('Fertig', 'check')),
+  ],
+  lists=[
+   ('Link in Teams anklicken', 'Deine Lehrkraft schickt pro Lektion einen Link, z. B. „Woordjes: Lektion 3“. Er öffnet sich in Safari.', key('Woordjes: Lektion 3', 'link')),
+   ('„Link kopieren“ klicken', 'Es erscheint die Seite „Neue Liste“. Die Web-App im Dock hat einen eigenen Speicher, getrennt von Safari – deshalb dieser Zwischenschritt.', key('Link kopieren', 'copy', True)),
+   ('In der App einfügen', 'Woordjes im Dock öffnen. Oben rechts „Liste importieren“ → „Aus Link importieren“, mit ⌘V einfügen und auf „Hinzufügen“ klicken.', key('⌘ V')),
+  ],
+  shots=[('ios-linkseite.png', 'Diese Seite erscheint nach dem Klick auf den Link'), ('einfuegen.png', 'Hier in der App einfügen')],
+  notes=['Mit Google Chrome oder Microsoft Edge auf dem Mac geht es wie unter Windows: Install-Symbol rechts in der Adressleiste.',
+         'Dein Lernstand ist nur in dieser Web-App gespeichert, nicht in Safari.',
+         '<b>Web-App löschen</b> (Programme-Ordner) löscht auch deinen Lernstand.',
          'Woordjes funktioniert auch ohne Internet.']),
  'windows': dict(
   title='Woordjes unter Windows installieren', device='Windows-PC & Laptop',
@@ -77,7 +96,7 @@ GUIDES = {
   ],
   lists=[
    ('Link in Teams anklicken', 'Deine Lehrkraft schickt pro Lektion einen Link, z. B. „Woordjes: Lektion 3“. Öffnet er sich in Edge, ist die Liste automatisch in der App.', key('Woordjes: Lektion 3', 'link')),
-   ('Falls die Liste fehlt', 'Das passiert, wenn ein anderer Browser der Standard ist. Rechtsklick auf den Link, „Link kopieren“, dann in Woordjes bei „Liste per Link hinzufügen“ mit Strg+V einfügen.', key('Strg + V')),
+   ('Falls die Liste fehlt', 'Das passiert, wenn ein anderer Browser der Standard ist. Rechtsklick auf den Link, „Link kopieren“. Dann in Woordjes oben rechts „Liste importieren“ → „Aus Link importieren“ und mit Strg+V einfügen.', key('Strg + V')),
    ('Hinzufügen', 'Auf „Hinzufügen“ klicken. Die Liste erscheint in der Übersicht.', key('Hinzufügen', primary=True)),
   ],
   shots=[('liste.png', 'So sieht eine Liste in der App aus'), ('einfuegen.png', 'Hier einfügen, falls nötig')],
@@ -88,10 +107,10 @@ GUIDES = {
 }
 
 LEARN = [
- ('Runde starten', 'Bei einer Liste Lektion, Anzahl der Karten und Richtung wählen, dann „Neue Runde“.', key('Neue Runde', primary=True)),
+ ('Runde starten', 'Eine Liste antippen, damit sie aufklappt. Lektion, Anzahl der Karten und Richtung wählen, dann „Los!“.', key('Los!', primary=True)),
  ('Karte aufdecken', 'Überlege dir die Übersetzung und tippe dann auf die Karte. Oben siehst du, zum wievielten Mal die Vokabel dran ist.', key('Antippen')),
  ('Ehrlich bewerten', 'Wusstest du es? Dann „Gewusst“, sonst „Nicht gewusst“. Eine Vokabel ist <b>sicher</b>, wenn du sie dreimal hintereinander gewusst hast.', key('✗ Nicht gewusst') + key('✓ Gewusst')),
- ('Auswertung', 'Am Ende siehst du dein Ergebnis und kannst die falschen Karten direkt wiederholen. Mit „Pause“ kannst du jederzeit aufhören und später weitermachen.', key('Falsche wiederholen', primary=True)),
+ ('Auswertung', 'Am Ende siehst du dein Ergebnis und kannst die falschen Karten direkt wiederholen. Mit „Zurück zum Hauptmenü“ kannst du jederzeit aufhören und später weitermachen.', key('Falsche wiederholen', primary=True)),
 ]
 
 CSS = """

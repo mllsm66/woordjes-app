@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-<meta name="application-name" content="Woordjes-App">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="application-name" content="Woordjes-App">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Woordjes">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -19,97 +19,216 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Woordjes-App</title>
 <style>
-/* Gelb = Buttons/Flächen (mit dunkler Schrift). --ink = gelblicher Text, dunkel genug für Kontrast. */
-:root{--bg:#f2f2f7;--card:#fff;--text:#1c1c1e;--muted:#5f5f66;--line:#d1d1d6;--accent:#facc15;--on:#1c1c1e;--ink:#854d0e;
-  --sky:#0ea5e9;--ok:#1e7d32;--bad:#c62828;--grade-text:#fff;
+/* Gelb = Flächen mit dunkler Schrift. --ink = gelblicher Text mit genug Kontrast (#854d0e auf Weiß 7,0:1). */
+:root{--bg:#f2f2f7;--card:#fff;--text:#1c1c1e;--muted:#5f5f66;--line:#d1d1d6;--fill:#e9e9ee;--accent:#facc15;--on:#1c1c1e;--ink:#854d0e;
+  --sky:#0ea5e9;--ok:#1e7d32;--bad:#c62828;--grade-text:#fff;--shadow:0 10px 40px rgba(0,0,0,.18);
   font:17px/1.4 -apple-system,BlinkMacSystemFont,system-ui,Roboto,"Segoe UI",sans-serif;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#f2f2f7;--muted:#a1a1a8;--line:#38383a;--ink:#facc15;
-  --sky:#38bdf8;--ok:#4ade80;--bad:#f87171;--grade-text:#000}}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#f2f2f7;--muted:#a1a1a8;--line:#38383a;--fill:#2c2c2e;--ink:#facc15;
+  --sky:#38bdf8;--ok:#4ade80;--bad:#ff6961;--grade-text:#000;--shadow:0 10px 40px rgba(0,0,0,.6)}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);-webkit-text-size-adjust:100%;
   padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 16px)}
 main{max-width:560px;margin:0 auto}
-h1{font-size:34px;margin:8px 0 16px;letter-spacing:-.5px}
+h1{font-size:34px;margin:0;letter-spacing:-.5px}
 h2{font-size:22px;margin:0 0 4px}
+p{margin:0}
+a{color:var(--ink)}
 .muted{color:var(--muted);font-size:15px}
 .box{background:var(--card);border-radius:14px;padding:16px;margin:0 0 16px}
-button,select,input{font:inherit;min-height:50px;border-radius:12px;border:0;padding:0 16px}
-button{cursor:pointer}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.primary{background:var(--accent);color:var(--on);font-weight:600;width:100%}
-.plain{background:transparent;color:var(--ink);font-weight:500}
-.sec{background:var(--bg);color:var(--text);width:100%}
-select,input{background:var(--bg);color:var(--text);flex:1;min-width:0;width:100%}
-.row{display:flex;gap:8px;margin-top:10px}
-.row>*{flex:1}
-.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin:10px 0 6px}
-.bar i{display:block}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:12px;padding:0 16px;font-weight:600;width:100%;text-decoration:none}
+.primary{background:var(--accent);color:var(--on)}
+.sec{background:var(--fill);color:var(--text)}
+.plain{color:var(--ink);font-weight:500}
+.danger{color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:default}
+@media(hover:hover){.btn:not(:disabled):hover{filter:brightness(.95)}.mhead:hover{background:color-mix(in srgb,var(--fill) 50%,transparent)}}
+.stack{display:flex;flex-direction:column;gap:10px}
+svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Kopfzeile */
+.bar{display:flex;flex-direction:column;gap:6px;margin:0 0 20px}.tools{display:flex;justify-content:flex-end;min-height:44px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.mark{width:40px;height:40px;flex:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.12))}
+.pill{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:22px;background:var(--card);color:var(--ink);font-weight:600;font-size:15px;white-space:nowrap}
+.pill svg.i{width:18px;height:18px}
+
+/* Installationshinweis */
+.banner{position:relative;display:grid;grid-template-columns:36px 1fr;gap:4px 12px;background:var(--card);border-radius:14px;padding:14px 44px 14px 14px;margin-bottom:16px;border:1.5px solid var(--accent)}
+.banner .mark{width:36px;height:36px}
+.banner div{font-size:15px;line-height:1.35}
+.banner b{display:block;font-size:17px}
+.banner span{color:var(--muted)}
+.banner .btn{grid-column:2;justify-self:start;width:auto;min-height:44px;padding:0 18px;margin-top:6px}
+.x{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.banner .x{position:absolute;top:2px;right:2px}
+
+/* Module (Listen) */
+.mods{display:flex;flex-direction:column;gap:12px;margin-bottom:24px}
+.mod{position:relative;background:var(--card);border-radius:14px;overflow:hidden}
+.mhead{display:block;width:100%;text-align:left;padding:14px 56px 14px 16px;border-radius:14px}
+.mtitle{display:flex;align-items:center;gap:6px;font-size:19px;font-weight:600;line-height:1.25}
+.mtitle svg.i{width:16px;height:16px;color:var(--muted);transition:transform .2s}
+.mod.open .mtitle svg.i{transform:rotate(90deg)}
+.msub{display:block;color:var(--muted);font-size:15px;margin-top:2px}
+.more{position:absolute;top:6px;right:4px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;color:var(--ink);border-radius:24px}
+.more svg.i{width:26px;height:26px}
+.prog{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--fill);margin-top:10px}
+.prog i{display:block}
+.mbody{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px;color:var(--muted)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:5px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:16px}
-.prog i{display:block;height:100%;background:var(--accent);transition:width .2s}
-.flash{background:var(--card);border-radius:20px;min-height:44vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;width:100%;color:var(--text)}
+.group{background:var(--bg);border-radius:12px;overflow:hidden}
+.grow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:0 4px 0 14px}
+.grow+.grow{border-top:1px solid var(--line)}
+.grow select{background:transparent;border:0;color:var(--ink);font-weight:500;text-align:right;min-height:44px;padding:0 10px;max-width:65%;appearance:auto}
+.hint{font-size:13px;color:var(--muted);text-align:center}
+
+/* leerer Zustand */
+.hero{display:flex;justify-content:center;padding:8px 0 4px}
+.hero svg{width:140px;height:140px;animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px) rotate(1.5deg)}}
+
+/* Menüs */
+.menu{position:fixed;z-index:20;min-width:240px;max-width:calc(100vw - 24px);background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:6px;border:1px solid var(--line);animation:pop .14s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.96)}}
+.menu button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:46px;padding:0 12px;border-radius:9px;text-align:left;font-size:17px}
+.menu button:hover,.menu button:focus-visible{background:var(--fill);outline:0}
+.menu hr{border:0;border-top:1px solid var(--line);margin:4px 8px}
+
+/* Sheets und Hinweisfenster */
+dialog{border:0;padding:0;color:var(--text);background:var(--card);max-width:100vw}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog.sheet{width:100%;max-width:520px;max-height:min(92vh,900px);border-radius:16px;display:none;flex-direction:column;box-shadow:var(--shadow)}
+dialog.sheet[open]{display:flex;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+@media(max-width:599px){dialog.sheet{margin:auto 0 0;border-radius:16px 16px 0 0;max-height:92vh;padding-bottom:env(safe-area-inset-bottom)}}
+.shead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:8px 8px 8px;border-bottom:1px solid var(--line)}
+.shead h2{font-size:17px;margin:0;text-align:center}
+.shead button{min-height:44px;padding:0 8px;color:var(--ink);font-size:17px}
+.shead .r{justify-self:end;font-weight:600}
+.shead .l{justify-self:start}
+.sbody{padding:16px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.field{width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:12px 14px;font-size:17px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:28px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--muted)}
+.drop.over{border-color:var(--ink);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.drop svg.i{width:40px;height:40px;color:var(--ink)}
+.steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;counter-reset:s}
+.steps li{display:flex;gap:12px;align-items:flex-start;counter-increment:s}
+.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:14px;background:var(--accent);color:var(--on);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px}
+.key{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:7px;background:var(--fill);font-weight:600;white-space:nowrap}
+.key svg.i{width:16px;height:16px}
+dialog.alert{width:290px;border-radius:16px;text-align:center;box-shadow:var(--shadow)}
+dialog.alert[open]{animation:pop .15s ease-out}
+.alert .t{padding:20px 16px 16px}
+.alert h2{font-size:17px;margin:0 0 6px}
+.alert p{font-size:14px;color:var(--muted)}
+.alert .acts{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.alert .acts button{min-height:48px;font-size:17px;color:var(--ink)}
+.alert .acts button+button{border-left:1px solid var(--line);font-weight:600}
+.alert .acts .danger{color:var(--bad)}
+
+/* Bearbeiten */
+.erow{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--bg);border-radius:12px;padding:10px 48px 10px 10px}
+.erow input{min-height:42px;border-radius:9px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px;min-width:0}
+.erow [data-f=q],.erow [data-f=a]{grid-column:span 2}.erow [data-f=m]{grid-column:span 3}
+.erow .del{position:absolute;top:8px;right:4px;width:40px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--bad)}
+
+/* Lernen */
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px}
+.back{display:flex;align-items:center;gap:2px;min-height:44px;color:var(--ink);font-size:17px;margin-left:-6px}
+.back svg.i{width:24px;height:24px}
+.pbar{height:6px;background:var(--fill);border-radius:3px;overflow:hidden;margin-bottom:16px}
+.pbar i{display:block;height:100%;background:var(--accent);transition:width .2s}
+.flash{background:var(--card);border-radius:20px;min-height:44vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;width:100%}
+.flash.open{animation:flip .45s ease}
+@keyframes flip{50%{transform:perspective(900px) rotateY(12deg) scale(.98)}}
 .lang{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .rep{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:999px;background:var(--bg);font-size:15px;font-weight:600}
 .word{font-size:34px;font-weight:600;margin:14px 0 10px;word-break:break-word}
-.ans{border-top:1px solid var(--line);padding-top:14px;margin-top:6px;width:100%;display:flex;flex-direction:column;gap:6px}
+.ans{border-top:1px solid var(--line);padding-top:14px;margin-top:6px;width:100%;display:flex;flex-direction:column;gap:6px;animation:rise .3s .2s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
 .ans b{font-size:28px;font-weight:600;color:var(--ink);word-break:break-word}
+.note{margin-top:8px;padding:10px 14px;border-radius:12px;background:var(--bg);color:var(--text);font-size:17px;white-space:pre-line;text-align:left;align-self:center;max-width:100%}
+.note small{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
 .grade{display:flex;gap:12px;margin-top:16px}
-.grade button{flex:1;min-height:64px;font-weight:600;font-size:19px;color:var(--grade-text)}
+.grade button{flex:1;min-height:64px;border-radius:12px;font-weight:600;font-size:19px;color:var(--grade-text)}
 .no{background:var(--bad)}.yes{background:var(--ok)}
 .grade button:disabled{opacity:.35}
 .cheer{font-size:28px;line-height:1.2;margin:8px 0 16px}
 .big{font-size:56px;font-weight:700;margin:4px 0}
-ol{padding-left:22px;margin:8px 0}li{margin:4px 0}
-a{color:var(--ink)}.foot{text-align:center;line-height:2;margin-bottom:72px}
-.me{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:currentColor}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);max-width:528px;margin:0 auto;background:var(--text);color:var(--bg);padding:14px 16px;border-radius:12px;font-size:15px}
-.brand{display:flex;align-items:center;gap:12px;margin:8px 0 16px}
-.brand h1{margin:0}
-.mark{width:44px;height:44px;flex:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.12))}
-.hero{display:flex;justify-content:center;padding:8px 0 4px}
-.hero svg{width:150px;height:150px;animation:float 4s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-6px) rotate(1.5deg)}}
-.flash{transition:transform .25s ease}
-.flash.open{animation:flip .45s ease}
-@keyframes flip{0%{transform:perspective(900px) rotateY(0)}50%{transform:perspective(900px) rotateY(12deg) scale(.98)}100%{transform:perspective(900px) rotateY(0)}}
-.ans{animation:rise .3s .2s ease both}
-@keyframes rise{from{opacity:0;transform:translateY(6px)}}
-.result{transform:rotate(-3deg);margin:20px 12px 24px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.result{transform:rotate(-3deg);margin:20px 12px 24px;box-shadow:0 10px 30px rgba(0,0,0,.12);text-align:center}
 .result .wbar{height:10px;width:120px;border-radius:5px;background:var(--accent);margin:10px auto 4px}
+ol.plain{padding-left:22px;margin:8px 0}ol.plain li{margin:6px 0}
+
+.foot{text-align:center;line-height:2;color:var(--muted);font-size:15px;margin:24px 0 72px}
+.me{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+#toast{position:fixed;z-index:30;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);max-width:528px;margin:0 auto;background:var(--text);color:var(--bg);padding:14px 16px;border-radius:12px;font-size:15px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <main id="app"></main>
 <div id="toast" role="status" hidden></div>
-<input type="file" id="file" accept=".csv,.txt,.tsv,text/csv,text/plain" hidden>
+<div id="menuhost"></div>
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-title"></dialog>
+<dialog class="alert" id="alert" role="alertdialog" aria-labelledby="alert-title"></dialog>
+<input type="file" id="file" accept=".xlsx,.csv,.txt,.tsv,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
 <script>
 {
-const KEY='woordjes-v1';
-const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const js=s=>esc(JSON.stringify(s)); // sicher in onclick="..."
+const KEY='woordjes-v1',APP_URL='https://woordjes.de/';
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let db;try{db=JSON.parse(localStorage.getItem(KEY))||{decks:{}}}catch{db={decks:{}}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch{toast('Speichern fehlgeschlagen – ist der Speicher voll?')}};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,4000)};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// ---------- Umgebung ----------
+const ua=navigator.userAgent;
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const macSafari=!ios&&/Macintosh/.test(ua)&&/Safari/.test(ua)&&!/Chrome|Chromium|Edg|Firefox|OPR/.test(ua);
+const iosMajor=+((ua.match(/OS (\d+)_/)||[])[1]||0);
+const sepStore=(ios||macSafari)&&!standalone; // Web-App und Safari haben getrennte Speicher
 let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(view==='home')home()});
 
-// Karte: q=NL, a=DE, l=Lektion, b=Stufe 0..3, n=wie oft schon abgefragt
+// ---------- Symbole (Linien wie SF Symbols) ----------
+const sv=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const I={
+  plus:sv('<path d="M12 5v14M5 12h14"/>'),
+  chevR:sv('<path d="m9 5 7 7-7 7"/>'),
+  chevL:sv('<path d="m15 5-7 7 7 7"/>'),
+  more:sv('<circle cx="12" cy="12" r="9.5"/><circle cx="7.5" cy="12" r=".6" fill="currentColor"/><circle cx="12" cy="12" r=".6" fill="currentColor"/><circle cx="16.5" cy="12" r=".6" fill="currentColor"/>'),
+  link:sv('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
+  doc:sv('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'),
+  share:sv('<path d="M12 3v12M8 7l4-4 4 4"/><path d="M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/>'),
+  copy:sv('<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/>'),
+  pencil:sv('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'),
+  trash:sv('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>'),
+  minus:sv('<circle cx="12" cy="12" r="9.5"/><path d="M8 12h8"/>'),
+  x:sv('<path d="M6 6l12 12M18 6 6 18"/>'),
+  dots:sv('<circle cx="6" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18" cy="12" r="1.2" fill="currentColor"/>'),
+  plusSq:sv('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>'),
+  upload:sv('<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/>'),
+};
+const MARK=`<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#facc15"/><g transform="rotate(-6 32 32)"><rect x="14" y="11" width="36" height="42" rx="6" fill="#fff"/><rect x="20" y="21" width="24" height="6" rx="3" fill="#1c1c1e"/><rect x="23" y="36" width="18" height="6" rx="3" fill="#facc15"/></g></svg>`;
+const HERO=`<svg viewBox="0 0 160 160" aria-hidden="true"><g transform="rotate(8 80 80)"><rect x="38" y="22" width="84" height="110" rx="14" fill="var(--accent)" opacity=".45"/></g><g transform="rotate(-6 80 80)"><rect x="34" y="24" width="92" height="114" rx="15" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><rect x="50" y="52" width="60" height="12" rx="6" fill="var(--text)"/><rect x="48" y="80" width="64" height="3" rx="1.5" fill="var(--line)"/><rect x="58" y="98" width="44" height="12" rx="6" fill="var(--accent)"/></g></svg>`;
+
+// ---------- Daten ----------
+// Karte: q=NL, a=DE, l=Lektion (Nummer oder Name), m=Notiz, b=Stufe 0..3, n=wie oft abgefragt
 const status=c=>!c.n?'unbearbeitet':c.b===0?'falsch':c.b>=3?'sicher':'gewusst';
 const KEYS=['sicher','gewusst','falsch','unbearbeitet'];
 const COLORS={sicher:'var(--sky)',gewusst:'var(--ok)',falsch:'var(--bad)',unbearbeitet:'var(--line)'};
 const LABEL={sicher:'Sicher',gewusst:'Gewusst',falsch:'Nicht gewusst',unbearbeitet:'Unbearbeitet'};
-let view='home';
-const MARK=`<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#facc15"/><g transform="rotate(-6 32 32)"><rect x="14" y="11" width="36" height="42" rx="6" fill="#fff"/><rect x="20" y="21" width="24" height="6" rx="3" fill="#1c1c1e"/><rect x="23" y="36" width="18" height="6" rx="3" fill="#facc15"/></g></svg>`;
-const HERO=`<svg viewBox="0 0 160 160" aria-hidden="true"><g transform="rotate(8 80 80)"><rect x="38" y="22" width="84" height="110" rx="14" fill="var(--accent)" opacity=".45"/></g><g transform="rotate(-6 80 80)"><rect x="34" y="24" width="92" height="114" rx="15" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><rect x="50" y="52" width="60" height="12" rx="6" fill="var(--text)"/><rect x="48" y="80" width="64" height="3" rx="1.5" fill="var(--line)"/><rect x="58" y="98" width="44" height="12" rx="6" fill="var(--accent)"/></g></svg>`;
+const lab=l=>/^\d+$/.test(l)?'Lektion '+l:l,labQ=l=>/^\d+$/.test(l)?'Lektion '+l:'„'+l+'“';
+let view='home';const expanded=new Set();
 
-// ---------- Import ----------
+// ---------- Import: CSV, TXT, XLSX ----------
 function parseCSV(t){
   t=t.replace(/^﻿/,'');
   const first=t.split(/\r?\n/)[0];
@@ -121,166 +240,332 @@ function parseCSV(t){
     else if(c===sep){row.push(f);f=''}
     else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}
     else if(c!=='\r')f+=c}
-  row.push(f);rows.push(row);
-  const out=rows.map(r=>r.map(s=>s.trim())).filter(r=>r[0]&&r[1]);
-  if(out[0]&&/niederl|nederl|deutsch|duits|^nl$|^de$/i.test(out[0].join(' ')))out.shift();
+  row.push(f);rows.push(row);return rows;
+}
+function cleanRows(rows){
+  const out=rows.map(r=>[0,1,2,3].map(i=>String(r[i]??'').trim())).filter(r=>r[0]&&r[1]);
+  if(out[0]&&/niederl|nederl|deutsch|duits|lektion|notiz/i.test(out[0].join(' ')))out.shift();
   return out;
 }
-function importDeck(name,rows){
-  if(!rows.length)return toast('Keine Vokabeln gefunden. Format: Niederländisch;Deutsch;Lektion');
+// Minimaler XLSX-Leser: ZIP-Verzeichnis lesen, XML entpacken, erste Tabelle auslesen
+async function readXlsx(buf){
+  const u=new Uint8Array(buf),dv=new DataView(buf),td=new TextDecoder();
+  let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw 0;
+  const files={};let p=dv.getUint32(e+16,true);
+  for(let i=0,n=dv.getUint16(e+10,true);i<n;i++){
+    const nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true);
+    files[td.decode(u.subarray(p+46,p+46+nl))]={m:dv.getUint16(p+10,true),size:dv.getUint32(p+20,true),off:dv.getUint32(p+42,true)};
+    p+=46+nl+xl+cl}
+  const get=async name=>{const f=files[name];if(!f)return null;
+    const s=f.off+30+dv.getUint16(f.off+26,true)+dv.getUint16(f.off+28,true),d=u.subarray(s,s+f.size);
+    return f.m===0?td.decode(d):new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()};
+  const X=s=>new DOMParser().parseFromString(s,'application/xml'),tags=(n,t)=>[...n.getElementsByTagName(t)];
+  let sheet='xl/worksheets/sheet1.xml';
+  try{const rid=X(await get('xl/workbook.xml')).getElementsByTagName('sheet')[0].getAttribute('r:id');
+    for(const r of tags(X(await get('xl/_rels/workbook.xml.rels')),'Relationship'))if(r.getAttribute('Id')===rid){const t=r.getAttribute('Target');sheet=t.startsWith('/')?t.slice(1):'xl/'+t}}catch{}
+  const sst=await get('xl/sharedStrings.xml'),ss=sst?tags(X(sst),'si').map(si=>tags(si,'t').map(t=>t.textContent).join('')):[];
+  const rows=[];
+  for(const r of tags(X(await get(sheet)),'row')){const row=[];
+    for(const c of tags(r,'c')){const ref=(c.getAttribute('r')||'').replace(/\d/g,''),t=c.getAttribute('t');
+      const col=ref?[...ref].reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1:row.length;let v;
+      if(t==='inlineStr')v=tags(c,'t').map(x=>x.textContent).join('');
+      else{const ve=c.getElementsByTagName('v')[0];v=ve?ve.textContent:'';if(t==='s')v=ss[+v]??''}
+      row[col]=v}
+    rows.push(Array.from(row,x=>x??''))}
+  return rows;
+}
+async function importFile(f){
+  try{const buf=await f.arrayBuffer();let rows;
+    if(/\.xlsx$/i.test(f.name)||new Uint8Array(buf.slice(0,2))[0]===0x50)rows=await readXlsx(buf);
+    else{let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{t=new TextDecoder('windows-1252').decode(buf)}rows=parseCSV(t)}
+    closeSheet();importDeck(f.name.replace(/\.[^.]+$/,''),cleanRows(rows));
+  }catch{toast('Die Datei konnte nicht gelesen werden. Erlaubt sind .xlsx, .csv und .txt.')}
+}
+function importDeck(name,rows,silent){
+  if(!rows.length)return toast('Keine Vokabeln gefunden. Spalten: Niederländisch, Deutsch, Lektion, Notiz.');
   const old=db.decks[name],keep={};
   if(old)old.cards.forEach(c=>keep[c.q+'|'+c.a]=c);
-  const cards=rows.map(([q,a,l])=>{const k=keep[q+'|'+a];return{q,a,l:l||'',b:k?k.b:0,n:k?k.n:0}});
-  db.decks[name]={name,cards,session:old?old.session:null,dir:old?old.dir:'nl'};
-  if(old&&old.session&&old.session.ids.some(i=>i>=cards.length))db.decks[name].session=null;
-  save();home();
-  toast(`„${name}“: ${cards.length} Vokabeln ${old?'aktualisiert – dein Fortschritt bleibt':'hinzugefügt'}.`);
+  const cards=rows.map(([q,a,l,m])=>{const k=keep[q+'|'+a];return{q,a,l:l||'',m:m||'',b:k?k.b:0,n:k?k.n:0}});
+  const sess=old&&old.session&&!old.session.ids.some(i=>i>=cards.length)?old.session:null;
+  db.decks[name]={name,cards,session:sess,dir:old?old.dir:'nl',opt:old?old.opt:{}};
+  save();expanded.add(name);home();
+  if(!silent)toast(`„${name}“: ${cards.length} Vokabeln ${old?'aktualisiert – dein Fortschritt bleibt':'hinzugefügt'}.`);
 }
-$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;
-  f.arrayBuffer().then(b=>{let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{t=new TextDecoder('windows-1252').decode(b)}
-    importDeck(f.name.replace(/\.[^.]+$/,''),parseCSV(t))});e.target.value=''};
+$('#file').onchange=e=>{const f=e.target.files[0];if(f)importFile(f);e.target.value=''};
 
 // ---------- Teilen per Link (Liste steckt komprimiert im Link, kein Server) ----------
 const b64=u=>{let t='';u.forEach(x=>t+=String.fromCharCode(x));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const base=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:APP_URL;
 async function makeLink(d){
-  const json=JSON.stringify({v:1,n:d.name,c:d.cards.map(c=>c.l?[c.q,c.a,c.l]:[c.q,c.a])});
+  const json=JSON.stringify({v:1,n:d.name,c:d.cards.map(c=>{const r=[c.q,c.a,c.l,c.m];while(r.length>2&&!r[r.length-1])r.pop();return r})});
   const z=await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();
-  return location.origin+location.pathname+'#l='+b64(new Uint8Array(z));
+  return base()+'#l='+b64(new Uint8Array(z));
 }
 async function readLink(text){
   let t=String(text);for(let i=0;i<3&&/%23|%3D/i.test(t);i++)try{t=decodeURIComponent(t)}catch{break}
   const m=t.match(/#l=([A-Za-z0-9_-]+)/);if(!m)throw 0;
   const s=new Blob([unb64(m[1])]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
   const o=JSON.parse(await new Response(s).text());
-  return{name:String(o.n),rows:o.c.map(r=>r.map(String))};
+  return{name:String(o.n),rows:cleanRows(o.c)};
 }
-async function share(n,btn){
-  try{const url=await makeLink(db.decks[n]);
-    btn.closest('section').querySelector('.linkbox').innerHTML=`<p class="muted">Diesen Link z. B. in Teams posten:</p>
-      <input readonly value="${esc(url)}" onclick="this.select()" aria-label="Link zur Liste">
-      <div class="row"><button class="primary" onclick="copy(this.parentNode.previousElementSibling.value,${js('Woordjes: '+n)})">Link kopieren</button></div>`;
-  }catch{toast('Teilen geht in diesem Browser nicht.')}}
 async function copy(t,label){try{
   if(label&&window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([t],{type:'text/plain'}),
     'text/html':new Blob([`<a href="${esc(t)}">${esc(label)}</a>`],{type:'text/html'})})]);
   else await navigator.clipboard.writeText(t);
   toast(label?`Kopiert. In Teams eingefügt erscheint er als „${label}“.`:'Link kopiert.')}catch{toast('Bitte den Link markieren und manuell kopieren.')}}
-async function addFromField(){try{const{name,rows}=await readLink($('#paste').value);importDeck(name,rows)}catch{toast('Das ist kein gültiger Woordjes-Link.')}}
 
-// ---------- Übersicht ----------
+// ---------- Menüs (Pull-down) ----------
+let menuClose=null;
+function openMenu(btn,items){
+  closeMenu();btn.setAttribute('aria-expanded','true');
+  const m=document.createElement('div');m.className='menu';m.setAttribute('role','menu');
+  m.innerHTML=items.map((it,i)=>it==='-'?'<hr>':`<button role="menuitem" data-i="${i}" class="${it.danger?'danger':''}">${esc(it.label)}${it.icon||''}</button>`).join('');
+  $('#menuhost').append(m);
+  const r=btn.getBoundingClientRect(),h=m.offsetHeight,w=m.offsetWidth;
+  m.style.left=Math.max(12,Math.min(r.right-w,innerWidth-w-12))+'px';
+  m.style.top=(r.bottom+6+h<innerHeight?r.bottom+6:Math.max(12,r.top-h-6))+'px';
+  m.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const it=items[+b.dataset.i];closeMenu();it.run()};
+  const outside=e=>{if(!m.contains(e.target)&&e.target!==btn&&!btn.contains(e.target))closeMenu()};
+  const key=e=>{const bs=[...m.querySelectorAll('button')],i=bs.indexOf(document.activeElement);
+    if(e.key==='Escape'){closeMenu();btn.focus()}
+    else if(e.key==='ArrowDown'){e.preventDefault();bs[(i+1)%bs.length].focus()}
+    else if(e.key==='ArrowUp'){e.preventDefault();bs[(i-1+bs.length)%bs.length].focus()}};
+  setTimeout(()=>{addEventListener('pointerdown',outside);addEventListener('keydown',key);addEventListener('resize',closeMenu)});
+  menuClose=()=>{m.remove();btn.setAttribute('aria-expanded','false');removeEventListener('pointerdown',outside);removeEventListener('keydown',key);removeEventListener('resize',closeMenu)};
+  m.querySelector('button').focus({preventScroll:true});
+}
+function closeMenu(){if(menuClose){menuClose();menuClose=null}}
+
+// ---------- Sheets und Bestätigung ----------
+const sheet=$('#sheet'),alertDlg=$('#alert');
+function openSheet(title,body,{right=''}={}){
+  sheet.innerHTML=`<div class="shead"><button class="l" data-close>Abbrechen</button><h2 id="sheet-title">${title}</h2>${right||'<span></span>'}</div><div class="sbody">${body}</div>`;
+  sheet.querySelector('[data-close]').onclick=closeSheet;
+  sheet.showModal();
+}
+function closeSheet(){if(sheet.open)sheet.close()}
+sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
+function confirmDelete(name,run){
+  alertDlg.innerHTML=`<div class="t"><h2 id="alert-title">„${esc(name)}“ löschen?</h2><p>Die Liste und dein Lernfortschritt werden unwiderruflich gelöscht.</p></div>
+    <div class="acts"><button data-c>Abbrechen</button><button class="danger" data-ok>Löschen</button></div>`;
+  alertDlg.querySelector('[data-c]').onclick=()=>alertDlg.close();
+  alertDlg.querySelector('[data-ok]').onclick=()=>{alertDlg.close();run()};
+  alertDlg.showModal();alertDlg.querySelector('[data-c]').focus();
+}
+
+// ---------- Importieren ----------
+function importMenu(btn){openMenu(btn,[
+  {label:'Aus Link importieren',icon:I.link,run:linkSheet},
+  {label:'Aus Datei importieren',icon:I.doc,run:fileSheet}])}
+function linkSheet(){
+  openSheet('Aus Link importieren',`<label for="paste" class="muted">Link von deiner Lehrkraft hier einfügen:</label>
+    <textarea id="paste" class="field" rows="3" autocomplete="off" placeholder="https://woordjes.de/#l=…"></textarea>`,
+    {right:'<button class="r" id="addlink" disabled>Hinzufügen</button>'});
+  const ta=$('#paste'),ok=$('#addlink');ta.oninput=()=>ok.disabled=!ta.value.trim();
+  ok.onclick=async()=>{try{const{name,rows}=await readLink(ta.value);closeSheet();importDeck(name,rows)}catch{toast('Das ist kein gültiger Woordjes-Link.')}};
+  ta.focus();
+}
+function fileSheet(){
+  openSheet('Aus Datei importieren',`<div class="drop" id="drop">${I.upload}
+      <b style="color:var(--text)">Datei hierher ziehen</b><span>Excel (.xlsx), CSV oder TXT</span>
+      <button class="btn primary" id="pick" style="max-width:260px">Datei auswählen</button></div>
+    <p class="muted">Spalten: A Niederländisch · B Deutsch · C Lektion (Nummer oder Name) · D Notiz. <a href="woordjes-vorlage.xlsx" download>Vorlage herunterladen</a></p>`);
+  const d=$('#drop');$('#pick').onclick=()=>$('#file').click();
+  d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');
+  d.ondrop=e=>{e.preventDefault();d.classList.remove('over');const f=e.dataTransfer.files[0];if(f)importFile(f)};
+}
+
+// ---------- Teilen, Bearbeiten, Löschen ----------
+function moreMenu(btn,name){openMenu(btn,[
+  {label:'Bearbeiten',icon:I.pencil,run:()=>editSheet(name)},
+  {label:'Als Link teilen',icon:I.share,run:()=>shareSheet(name)},'-',
+  {label:'Löschen',icon:I.trash,danger:true,run:()=>confirmDelete(name,()=>{delete db.decks[name];expanded.delete(name);save();home();toast(`„${name}“ gelöscht.`)})}])}
+async function shareSheet(name){
+  const d=db.decks[name];let url;try{url=await makeLink(d)}catch{return toast('Teilen geht in diesem Browser nicht.')}
+  const canShare=!!navigator.share;
+  openSheet('Als Link teilen',`<div><b>${esc(name)}</b><div class="muted">${d.cards.length} Vokabeln</div></div>
+    <input class="field" readonly value="${esc(url)}" aria-label="Link zur Liste" id="sl">
+    <div class="stack"><button class="btn primary" id="cp">${I.copy}Link kopieren</button>
+    ${canShare?`<button class="btn sec" id="sys">${I.share}Teilen …</button>`:''}</div>
+    <p class="muted">Tipp: In Teams eingefügt erscheint der kopierte Link als „Woordjes: ${esc(name)}“.${url.length>6000?' <b>Sehr lange Liste – in Teams besser pro Lektion teilen.</b>':''}</p>`);
+  $('#sl').onclick=e=>e.target.select();
+  $('#cp').onclick=()=>copy(url,'Woordjes: '+name);
+  if(canShare)$('#sys').onclick=()=>navigator.share({title:'Woordjes: '+name,text:`Vokabelliste „${name}“ für Woordjes`,url}).catch(()=>{});
+}
+function editSheet(name){
+  const d=db.decks[name];
+  const row=(c,i)=>`<div class="erow" data-r>
+    <input aria-label="Niederländisch, Zeile ${i+1}" placeholder="Niederländisch" value="${esc(c.q)}" data-f="q">
+    <input aria-label="Deutsch, Zeile ${i+1}" placeholder="Deutsch" value="${esc(c.a)}" data-f="a">
+    <input aria-label="Lektion, Zeile ${i+1}" placeholder="Lektion" value="${esc(c.l)}" data-f="l">
+    <input aria-label="Notiz, Zeile ${i+1}" placeholder="Notiz (optional)" value="${esc(c.m)}" data-f="m">
+    <button class="del" aria-label="Zeile ${i+1} löschen" data-del>${I.minus}</button></div>`;
+  openSheet('Liste bearbeiten',`<label class="muted" for="ename">Name der Liste</label>
+    <input id="ename" class="field" value="${esc(name)}">
+    <div class="stack" id="erows">${d.cards.map(row).join('')}</div>
+    <button class="btn sec" id="eadd">${I.plus}Vokabel hinzufügen</button>`,{right:'<button class="r" id="esave">Sichern</button>'});
+  const box=$('#erows');
+  box.onclick=e=>{const b=e.target.closest('[data-del]');if(b)b.closest('[data-r]').remove()};
+  $('#eadd').onclick=()=>{box.insertAdjacentHTML('beforeend',row({q:'',a:'',l:'',m:''},box.children.length));box.lastElementChild.querySelector('input').focus()};
+  $('#esave').onclick=()=>{
+    const nn=$('#ename').value.trim()||name;
+    if(nn!==name&&db.decks[nn])return toast(`Es gibt schon eine Liste „${nn}“.`);
+    const rows=[...box.querySelectorAll('[data-r]')].map(r=>['q','a','l','m'].map(f=>r.querySelector(`[data-f="${f}"]`).value.trim())).filter(r=>r[0]&&r[1]);
+    if(!rows.length)return toast('Mindestens eine Vokabel mit Niederländisch und Deutsch eintragen.');
+    const keep={};d.cards.forEach(c=>keep[c.q+'|'+c.a]=c);
+    const cards=rows.map(([q,a,l,m])=>{const k=keep[q+'|'+a];return{q,a,l,m,b:k?k.b:0,n:k?k.n:0}});
+    delete db.decks[name];db.decks[nn]={...d,name:nn,cards,session:null};
+    if(expanded.delete(name))expanded.add(nn);save();closeSheet();home();toast('Änderungen gesichert.');
+  };
+}
+
+// ---------- Installieren ----------
+function installBanner(){
+  if(standalone||db.hideInstall)return'';
+  let text='Dann startet sie mit einem Tipp und funktioniert auch offline.',btn;
+  if(installEvt)btn='<button class="btn primary" data-act="install">Installieren</button>';
+  else if(ios||macSafari)btn='<button class="btn primary" data-act="howto">So geht’s</button>';
+  else btn='<a class="btn primary" href="anleitung.html">Anleitung</a>';
+  return `<div class="banner" role="region" aria-label="App installieren">${MARK}<div><b>Woordjes ist noch nicht installiert</b><span>${text}</span></div>${btn}<button class="x" data-act="hideInstall" aria-label="Hinweis ausblenden">${I.x}</button></div>`;
+}
+function howtoSheet(){
+  const steps=macSafari?[
+    `In der Menüleiste <span class="key">Ablage</span> öffnen`,
+    `<span class="key">Zum Dock hinzufügen …</span> wählen`,
+    `<span class="key">Hinzufügen</span> klicken – Woordjes liegt jetzt im Dock`]:[
+    iosMajor>=26?`Unten neben der Adresse auf <span class="key">${I.more}</span> tippen, dann <span class="key">${I.share}Teilen</span>`:`Unten auf <span class="key">${I.share}Teilen</span> tippen`,
+    `Nach unten scrollen und <span class="key">${I.plusSq}Zum Home-Bildschirm</span> wählen`,
+    `„Als Web-App öffnen“ eingeschaltet lassen und <span class="key">Hinzufügen</span> tippen`,
+    `Woordjes ab jetzt über das Symbol auf dem Home-Bildschirm öffnen`];
+  openSheet('App installieren',`<p>${macSafari?'Safari auf dem Mac kann Woordjes als eigene App ins Dock legen.':'Apple lässt Websites nicht selbst installieren – mit diesen Schritten dauert es aber nur Sekunden.'}</p>
+    <ol class="steps">${steps.map(s=>`<li><span>${s}</span></li>`).join('')}</ol>
+    <a class="btn sec" href="anleitung.html">Anleitung mit Bildern</a>`);
+}
+
+// ---------- Hauptmenü ----------
 function stats(cards){const s={};KEYS.forEach(k=>s[k]=0);cards.forEach(c=>s[status(c)]++);return s}
-function statBar(cards){const s=stats(cards),n=cards.length||1;
-  return `<div class="bar" aria-hidden="true">${KEYS.map(k=>`<i style="width:${s[k]/n*100}%;background:${COLORS[k]}"></i>`).join('')}</div>
-  <div class="legend">${KEYS.map(k=>`<span><span class="dot" style="background:${COLORS[k]}"></span>${LABEL[k]} ${s[k]}</span>`).join('')}</div>`}
-function installHint(){
-  if(standalone)return'';
-  if(installEvt)return `<div class="box"><button class="primary" onclick="install()">Als App installieren</button></div>`;
-  if(ios)return `<div class="box"><h2>Als App installieren</h2><ol class="muted"><li>In <b>Safari</b> öffnen</li><li>„⋯“ neben der Adresse → „Teilen“<br>(ältere iPhones: direkt das Teilen-Symbol)</li><li>„Zum Home-Bildschirm“ → „Hinzufügen“</li></ol>
-    <a href="anleitung.html">Ausführliche Anleitung</a></div>`;
-  return'';
+function prog(cards){const s=stats(cards),n=cards.length||1;
+  return `<span class="prog" role="img" aria-label="${KEYS.map(k=>LABEL[k]+' '+s[k]).join(', ')}">${KEYS.map(k=>`<i style="width:${s[k]/n*100}%;background:${COLORS[k]}"></i>`).join('')}</span>`}
+function legend(cards){const s=stats(cards);return `<div class="legend" aria-hidden="true">${KEYS.map(k=>`<span><span class="dot" style="background:${COLORS[k]}"></span>${LABEL[k]} ${s[k]}</span>`).join('')}</div>`}
+function mod(d){
+  const open=expanded.has(d.name),s=d.session,o=d.opt||{},id='m-'+encodeURIComponent(d.name).replace(/%/g,'');
+  const ls=[...new Set(d.cards.map(c=>c.l).filter(Boolean))];
+  const sel=(k,opts,v)=>opts.map(([val,t])=>`<option value="${esc(val)}"${String(v)===String(val)?' selected':''}>${esc(t)}</option>`).join('');
+  return `<section class="mod${open?' open':''}" data-deck="${esc(d.name)}">
+    <button class="mhead" data-act="toggle" aria-expanded="${open}" aria-controls="${id}">
+      <span class="mtitle">${esc(d.name)}${I.chevR}</span>
+      <span class="msub">${d.cards.length} Vokabeln${s?` · Runde offen (${s.i} von ${s.ids.length})`:''}</span>
+      ${prog(d.cards)}
+    </button>
+    <button class="more" data-act="more" aria-label="Aktionen für ${esc(d.name)}" aria-haspopup="menu" aria-expanded="false">${I.more}</button>
+    ${open?`<div class="mbody" id="${id}">${legend(d.cards)}
+      <div class="group">
+        ${ls.length?`<label class="grow"><span>Lektion</span><select data-k="l">${sel('l',[['','Alle'],...ls.map(l=>[l,lab(l)])],o.l??'')}</select></label>`:''}
+        <label class="grow"><span>Karten</span><select data-k="n">${sel('n',[['10','10'],['20','20'],['50','50'],['0','Alle']],o.n??'20')}</select></label>
+        <label class="grow"><span>Richtung</span><select data-k="dir">${sel('dir',[['nl','NL → DE'],['de','DE → NL']],d.dir)}</select></label>
+      </div>
+      ${s?`<button class="btn primary" data-act="resume">Weiterlernen (${s.i} von ${s.ids.length})</button><button class="btn sec" data-act="start">Los!</button><p class="hint">„Los!“ startet eine neue Runde.</p>`
+         :`<button class="btn primary" data-act="start">Los!</button>`}
+    </div>`:''}
+  </section>`;
 }
-window.install=async()=>{if(installEvt){installEvt.prompt();installEvt=null;home()}};
-function home(){view='home';
+function home(){view='home';closeMenu();
   const decks=Object.values(db.decks);
-  $('#app').innerHTML=`<header class="brand">${MARK}<h1>Woordjes</h1></header>${installHint()}
-  ${decks.length?'':`<div class="box"><div class="hero">${HERO}</div><h2>Noch keine Vokabeln</h2>
-    <p class="muted">Öffne den Link von deiner Lehrkraft – oder füge ihn unten ein.</p>
-    <button class="plain" onclick="sample()">Beispielliste ausprobieren</button></div>`}
-  ${decks.map(d=>{const ls=[...new Set(d.cards.map(c=>c.l).filter(Boolean))],n=js(d.name),id=encodeURIComponent(d.name);
-    return `<section class="box"><h2>${esc(d.name)}</h2><div class="muted">${d.cards.length} Vokabeln</div>${statBar(d.cards)}
-    ${d.session?`<div class="row"><button class="primary" onclick="study(${n})">Weiterlernen (${d.session.i} von ${d.session.ids.length})</button></div>`:''}
-    <div class="row">
-      ${ls.length?`<select id="l-${id}" aria-label="Lektion"><option value="">Alle Lektionen</option>${ls.map(l=>`<option value="${esc(l)}">Lektion ${esc(l)}</option>`).join('')}</select>`:''}
-      <select id="n-${id}" aria-label="Anzahl Karten"><option value="10">10 Karten</option><option value="20" selected>20 Karten</option><option value="50">50 Karten</option><option value="0">Alle</option></select>
-    </div>
-    <div class="row"><select aria-label="Abfragerichtung" onchange="setDir(${n},this.value)">
-      <option value="nl"${d.dir==='nl'?' selected':''}>Niederländisch → Deutsch</option><option value="de"${d.dir==='de'?' selected':''}>Deutsch → Niederländisch</option></select></div>
-    <div class="row"><button class="${d.session?'sec':'primary'}" onclick="start(${n})">Neue Runde</button></div>
-    <div class="row"><button class="plain" onclick="share(${n},this)">Als Link teilen</button><button class="plain" onclick="del(${n},this)">Löschen</button></div>
-    <div class="linkbox"></div></section>`}).join('')}
-  <div class="box"><h2>Liste per Link hinzufügen</h2>
-    <input id="paste" placeholder="Link hier einfügen" autocomplete="off" aria-label="Link einfügen">
-    <div class="row"><button class="primary" onclick="addFromField()">Hinzufügen</button></div></div>
-  <button class="sec" onclick="document.getElementById('file').click()">Aus Datei importieren (CSV)</button>
-  <p class="muted" style="text-align:center">Dein Lernstand bleibt nur auf diesem Gerät.</p>
-  <p class="muted foot"><a href="anleitung.html">Installationsanleitung</a> · <a href="https://github.com/mllsm66/woordjes-app" target="_blank" rel="noopener">GitHub</a><br>© 2026 <a class="me" href="https://www.linkedin.com/in/bemu66" target="_blank" rel="noopener">Ben Müllers</a></p>`;
+  app.innerHTML=`<header class="bar"><div class="tools"><button class="pill" data-act="import" aria-haspopup="menu" aria-expanded="false">${I.plus}Liste importieren</button></div>
+    <div class="brand">${MARK}<h1>Woordjes</h1></div></header>
+  ${installBanner()}
+  ${decks.length?`<div class="mods">${decks.map(mod).join('')}</div>`:`<div class="box stack" style="text-align:center"><div class="hero">${HERO}</div>
+    <h2>Noch keine Vokabeln</h2><p class="muted">Öffne den Link deiner Lehrkraft oder tippe oben auf „Liste importieren“.</p>
+    <button class="btn plain" data-act="sample">Beispielliste ausprobieren</button></div>`}
+  <p class="foot">Dein Lernstand bleibt nur auf diesem Gerät.<br>
+    <a href="anleitung.html">Anleitung</a> · <a href="https://github.com/mllsm66/woordjes-app" target="_blank" rel="noopener">GitHub</a><br>
+    © 2026 <a class="me" href="https://www.linkedin.com/in/bemu66" target="_blank" rel="noopener">Ben Müllers</a></p>`;
 }
-window.setDir=(n,v)=>{db.decks[n].dir=v;save()};
-window.del=(n,b)=>{if(b.dataset.sure){delete db.decks[n];save();home();toast(`„${n}“ gelöscht.`)}
-  else{b.dataset.sure=1;b.textContent='Sicher? Nochmal tippen';b.style.color='var(--bad)'}};
 
 // ---------- Lernen ----------
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
-window.start=(n,ids,l)=>{const d=db.decks[n],id=encodeURIComponent(n);
-  if(!ids){l=($('#l-'+CSS.escape(id))||{}).value||'';const max=+$('#n-'+CSS.escape(id)).value;
+function start(name,ids,l){const d=db.decks[name],o=d.opt||{};
+  if(!ids){l=o.l||'';const max=+(o.n??20);
     const pool=d.cards.map((c,i)=>i).filter(i=>!l||d.cards[i].l===l);
-    const weak=shuffle(pool.filter(i=>status(d.cards[i])!=='sicher')),strong=shuffle(pool.filter(i=>status(d.cards[i])==='sicher'));
-    ids=weak.concat(strong);if(max)ids=ids.slice(0,max)}
+    ids=shuffle(pool.filter(i=>status(d.cards[i])!=='sicher')).concat(shuffle(pool.filter(i=>status(d.cards[i])==='sicher')));
+    if(max)ids=ids.slice(0,max)}
   if(!ids.length)return toast('Keine Karten in dieser Auswahl.');
-  d.session={ids,i:0,ok:[],bad:[],l:l||''};save();study(n)};
-window.study=n=>{view='study';const d=db.decks[n],s=d.session;if(s.i>=s.ids.length)return summary(n);
+  d.session={ids,i:0,ok:[],bad:[],l:l||''};save();study(name)}
+function study(name){view='study';const d=db.decks[name],s=d.session;if(s.i>=s.ids.length)return summary(name);
   const c=d.cards[s.ids[s.i]],nl=d.dir==='nl';let shown=false;
-  $('#app').innerHTML=`<div class="top"><button class="plain" onclick="home()">Pause</button><span class="muted">Karte ${s.i+1} von ${s.ids.length}</span></div>
-  <div class="prog"><i style="width:${s.i/s.ids.length*100}%"></i></div>
+  app.innerHTML=`<div class="top"><button class="back" data-act="home">${I.chevL}<span>Zurück zum Hauptmenü</span></button><span class="muted">${s.i+1} / ${s.ids.length}</span></div>
+  <div class="pbar"><i style="width:${s.i/s.ids.length*100}%"></i></div>
   <button class="flash" id="card" aria-live="polite">
-    <span class="lang">${nl?'Niederländisch':'Deutsch'}${c.l?' · Lektion '+esc(c.l):''}</span>
+    <span class="lang">${nl?'Niederländisch':'Deutsch'}${c.l?' · '+esc(lab(c.l)):''}</span>
     <span class="rep">${c.n?c.n+'. Wiederholung':'Zum ersten Mal'}</span>
     <span class="word">${esc(nl?c.q:c.a)}</span>
     <span class="muted" id="hint">Antippen zum Aufdecken</span>
   </button>
   <div class="grade"><button class="no" disabled>✗ Nicht gewusst</button><button class="yes" disabled>✓ Gewusst</button></div>`;
   $('#card').onclick=()=>{if(shown)return;shown=true;$('#card').classList.add('open');
-    $('#hint').outerHTML=`<span class="ans"><span class="lang">${nl?'Deutsch':'Niederländisch'}</span><b>${esc(nl?c.a:c.q)}</b></span>`;
+    $('#hint').outerHTML=`<span class="ans"><span class="lang">${nl?'Deutsch':'Niederländisch'}</span><b>${esc(nl?c.a:c.q)}</b>${c.m?`<span class="note"><small>Notiz</small>${esc(c.m)}</span>`:''}</span>`;
     document.querySelectorAll('.grade button').forEach(b=>b.disabled=false)};
-  $('.no').onclick=()=>grade(n,0);$('.yes').onclick=()=>grade(n,1)};
-function grade(n,ok){const d=db.decks[n],s=d.session,id=s.ids[s.i],c=d.cards[id];
-  c.n++;c.b=ok?Math.min(c.b+1,3):0;(ok?s.ok:s.bad).push(id);s.i++;save();study(n)}
-function summary(n){view='summary';const d=db.decks[n],s=d.session,tot=s.ok.length+s.bad.length,pct=tot?Math.round(s.ok.length/tot*100):0;
-  const sure=s.ids.filter(i=>status(d.cards[i])==='sicher').length,bad=s.bad.slice(),l=s.l;
-  const scope=d.cards.filter(c=>!l||c.l===l),allSure=scope.every(c=>status(c)==='sicher');
+  $('.no').onclick=()=>grade(name,0);$('.yes').onclick=()=>grade(name,1)}
+function grade(name,ok){const d=db.decks[name],s=d.session,id=s.ids[s.i],c=d.cards[id];
+  c.n++;c.b=ok?Math.min(c.b+1,3):0;(ok?s.ok:s.bad).push(id);s.i++;save();study(name)}
+function summary(name){view='summary';const d=db.decks[name],s=d.session,tot=s.ok.length+s.bad.length,pct=tot?Math.round(s.ok.length/tot*100):0;
+  const sure=s.ids.filter(i=>status(d.cards[i])==='sicher').length,l=s.l;lastBad={name,ids:s.bad.slice(),l};
+  const allSure=d.cards.filter(c=>!l||c.l===l).every(c=>status(c)==='sicher');
   d.session=null;save();
-  $('#app').innerHTML=`<h1 class="cheer">🎉 Super! Du hast ${l?'Lektion '+esc(l):'die Runde'} abgeschlossen!</h1>
-  ${allSure?`<div class="box" style="text-align:center;font-size:20px;font-weight:600">🥳 Alle Vokabeln${l?' aus Lektion '+esc(l):''} sitzen jetzt sicher!</div>`:''}
-  <div class="box result" style="text-align:center"><div class="big">${pct}%</div><div class="wbar"></div><div class="muted">richtig in dieser Runde</div></div>
+  app.innerHTML=`<h1 class="cheer">🎉 Super! Du hast ${l?esc(labQ(l)):'die Runde'} abgeschlossen!</h1>
+  ${allSure?`<div class="box" style="text-align:center;font-size:20px;font-weight:600">🥳 Alle Vokabeln${l?' aus '+esc(labQ(l)):''} sitzen jetzt sicher!</div>`:''}
+  <div class="box result"><div class="big">${pct}%</div><div class="wbar"></div><div class="muted">richtig in dieser Runde</div></div>
   <div class="box"><div class="legend" style="font-size:17px;color:var(--text);flex-direction:column;gap:8px">
     <span><span class="dot" style="background:var(--ok)"></span>${s.ok.length} gewusst</span>
     <span><span class="dot" style="background:var(--bad)"></span>${s.bad.length} nicht gewusst</span>
     <span><span class="dot" style="background:var(--sky)"></span>${sure} davon sicher (3× in Folge richtig)</span></div></div>
-  <div class="box"><h2>Gesamt: ${esc(n)}</h2>${statBar(d.cards)}</div>
-  ${bad.length?`<button class="primary" onclick="start(${js(n)},${js(bad)},${js(l)})">Falsche wiederholen (${bad.length})</button>`:''}
-  <div class="row"><button class="sec" onclick="home()">Zur Übersicht</button></div>`}
-window.sample=()=>importDeck('Beispiel',parseCSV(`Niederländisch;Deutsch;Lektion
-de fiets;das Fahrrad;1
-het huis;das Haus;1
-lekker;lecker;1
-de stoel;der Stuhl;1
-morgen;morgen;1
-de winkel;das Geschäft;2
-gezellig;gemütlich;2
-eigenlijk;eigentlich;2
-de vriendin;die Freundin;2
-spreken;sprechen;2`));
+  <div class="box"><h2>Gesamt: ${esc(name)}</h2>${prog(d.cards)}<div style="height:8px"></div>${legend(d.cards)}</div>
+  <div class="stack">${s.bad.length?`<button class="btn primary" data-act="retry">Falsche wiederholen (${s.bad.length})</button>`:''}
+  <button class="btn sec" data-act="home">Zum Hauptmenü</button></div>`}
+let lastBad=null;
+
+// ---------- Eine Aktion pro Klick (Event-Delegation) ----------
+const deckOf=el=>el.closest('[data-deck]')?.dataset.deck;
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const n=deckOf(el);
+  ({toggle:()=>{expanded.has(n)?expanded.delete(n):expanded.add(n);home();document.querySelector(`[data-deck="${CSS.escape(n)}"] .mhead`)?.focus()},
+    more:()=>moreMenu(el,n),import:()=>importMenu(el),start:()=>start(n),resume:()=>study(n),home,
+    retry:()=>lastBad&&start(lastBad.name,lastBad.ids,lastBad.l),sample,howto:howtoSheet,
+    install:async()=>{if(installEvt){installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;home()}},
+    hideInstall:()=>{db.hideInstall=true;save();home()}})[el.dataset.act]?.()});
+document.addEventListener('change',e=>{const k=e.target.dataset?.k,n=deckOf(e.target);if(!k||!n)return;const d=db.decks[n];
+  if(k==='dir')d.dir=e.target.value;else(d.opt||(d.opt={}))[k]=e.target.value;save()});
+
+function sample(){importDeck('Beispiel',cleanRows(parseCSV(`Niederländisch;Deutsch;Lektion;Notiz
+de fiets;das Fahrrad;1;Ik ga met de fiets naar school.
+het huis;das Haus;1;
+lekker;lecker;1;Wird auch für „schön, angenehm“ benutzt.
+de stoel;der Stuhl;1;
+gaan;gehen;1;Hij is naar huis gegaan. – Er ist nach Hause gegangen.
+de winkel;das Geschäft;Einkaufen;
+gezellig;gemütlich;Einkaufen;Typisch niederländisch, kaum zu übersetzen.
+duur;teuer;Einkaufen;
+goedkoop;billig;Einkaufen;
+de kassa;die Kasse;Einkaufen;`)))}
 
 // ---------- Link geöffnet? ----------
 async function openedLink(){
   if(!location.hash.startsWith('#l='))return home();
   const link=location.href;history.replaceState(null,'',location.pathname);
   let p;try{p=await readLink(link)}catch{toast('Dieser Link ist beschädigt.');return home()}
-  // iPhone: Safari und Home-Bildschirm-App haben getrennte Speicher → Link in die App übertragen
-  if(ios&&!standalone){view='link';
-    $('#app').innerHTML=`<h1>Neue Liste</h1>
-    <div class="box"><h2>${esc(p.name)}</h2><div class="muted">${p.rows.length} Vokabeln</div></div>
-    <div class="box"><h2>So kommt sie in deine App</h2><ol>
-      <li><button class="primary" id="cp">Link kopieren</button></li>
-      <li>Noch keine App? Hier in <b>Safari</b>: „⋯“ → „Teilen“ → „Zum Home-Bildschirm“</li>
-      <li>Woordjes vom Home-Bildschirm öffnen</li>
-      <li>Unten bei „Liste per Link hinzufügen“ einfügen → Hinzufügen</li></ol></div>`;
-    $('#cp').onclick=()=>copy(link);return}
-  importDeck(p.name,p.rows); // Android/PC: Browser und App teilen sich den Speicher
+  if(!sepStore)return importDeck(p.name,p.rows); // Android/Windows: Browser und App teilen sich den Speicher
+  view='link';
+  app.innerHTML=`<header class="bar"><div class="brand">${MARK}<h1>Neue Liste</h1></div></header>
+  <div class="box"><h2>${esc(p.name)}</h2><div class="muted">${p.rows.length} Vokabeln</div></div>
+  <div class="box"><h2>So kommt sie in deine App</h2><ol class="plain">
+    <li><button class="btn primary" id="cp">${I.copy}Link kopieren</button></li>
+    <li>Noch keine App? <button class="plain" data-act="howto" style="text-decoration:underline">So installierst du Woordjes</button></li>
+    <li>Woordjes ${macSafari?'im Dock':'vom Home-Bildschirm'} öffnen</li>
+    <li>Oben rechts <b>Liste importieren</b> → <b>Aus Link importieren</b> → einfügen → <b>Hinzufügen</b></li></ol></div>
+  <button class="btn sec" id="here">Stattdessen hier im Browser lernen</button>`;
+  $('#cp').onclick=()=>copy(link);$('#here').onclick=()=>importDeck(p.name,p.rows);
 }
 openedLink();
-window.share=share;window.copy=copy;window.addFromField=addFromField;window.home=home;
 }
 </script>
 </body>

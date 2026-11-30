@@ -51,12 +51,13 @@ ol{margin:0;padding-left:20px}li{margin:6px 0}
 
 <h2>Für Lehrkräfte</h2>
 <div class="box"><ol>
-  <li>Vokabeln in Excel eintragen: Spalte A Niederländisch, B Deutsch, C Lektion.
-    <a href="docs/vokabel-vorlage.xlsx">Vorlage herunterladen</a></li>
-  <li>Speichern unter → <b>„CSV UTF-8 (durch Trennzeichen getrennt)“</b>.</li>
-  <li>In Woordjes „Aus Datei importieren (CSV)“ wählen.</li>
-  <li>Bei der Liste „Als Link teilen“ → „Link kopieren“ und in Teams einfügen.
+  <li>Vokabeln in die <a href="woordjes-vorlage.xlsx" download>Excel-Vorlage</a> eintragen: A Niederländisch, B Deutsch,
+    C Lektion (Nummer oder Name, z. B. „Einkaufen“), D Notiz (optional, z. B. ein Beispielsatz).</li>
+  <li>Die Datei ganz normal als <b>.xlsx</b> speichern. Der Dateiname wird zum Namen der Liste.</li>
+  <li>In Woordjes oben rechts <b>„Liste importieren“ → „Aus Datei importieren“</b> und die Datei auswählen oder hineinziehen.</li>
+  <li>Bei der Liste auf <b>⋯ → „Als Link teilen“ → „Link kopieren“</b> und in Teams einfügen.
     Dort erscheint der Link als „Woordjes: <i>Listenname</i>“.</li>
+  <li>Tippfehler? <b>⋯ → „Bearbeiten“</b> ändern, dann erneut teilen. Der Lernstand der Schüler bleibt erhalten.</li>
 </ol></div>
 
 <p class="foot"><a href="https://github.com/mllsm66/woordjes-app" target="_blank" rel="noopener">GitHub</a><br>© 2026 <a class="me" href="https://www.linkedin.com/in/bemu66" target="_blank" rel="noopener">Ben Müllers</a></p>
@@ -67,10 +68,11 @@ const S='fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="ro
 const phone=`<svg viewBox="0 0 52 52" ${S}><rect x="15" y="6" width="22" height="40" rx="5"/><path d="M23 10h6"/></svg>`;
 const pc=`<svg viewBox="0 0 52 52" ${S}><rect x="7" y="10" width="38" height="25" rx="3"/><path d="M19 42h14M26 35v7"/></svg>`;
 const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
-  android=/Android/.test(ua),win=/Windows/.test(ua);
+  android=/Android/.test(ua),win=/Windows/.test(ua),mac=!ios&&/Macintosh/.test(ua);
 const list=[
   {k:'ios',t:'iPhone & iPad',d:'mit Safari',i:phone,m:ios},
   {k:'android',t:'Android',d:'mit Chrome',i:phone,m:android},
+  {k:'macos',t:'Mac',d:'mit Safari (macOS Sonoma oder neuer)',i:pc,m:mac},
   {k:'windows',t:'Windows',d:'mit Microsoft Edge oder Chrome',i:pc,m:win},
 ].sort((a,b)=>b.m-a.m);
 document.getElementById('cards').innerHTML=list.map(x=>`<a class="card${x.m?' mine':''}" href="docs/anleitung/woordjes-anleitung-${x.k}.pdf">
