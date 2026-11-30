@@ -62,5 +62,5 @@ Eine HTML-Datei (Progressive Web App) mit Service Worker für den Offline-Betrie
 
 ## Lizenz
 
-© 2026 Ben Müllers. Alle Rechte vorbehalten – siehe [LICENSE](LICENSE).
+© 2026 · Alle Rechte vorbehalten – siehe [LICENSE](LICENSE).
 Die App unter woordjes.de darf jede und jeder kostenlos nutzen.

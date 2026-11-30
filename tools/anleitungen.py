@@ -169,7 +169,7 @@ with sync_playwright() as p:
         pg.set_content(page(g), wait_until='load')
         pg.pdf(path=str(out / f'woordjes-anleitung-{name}.pdf'), format='A4', print_background=True, prefer_css_page_size=True,
                display_header_footer=True, header_template='<span></span>',
-               footer_template='<div style="width:100%;margin:0 16mm;display:flex;justify-content:space-between;font:8pt Fira Sans,sans-serif;color:#5f5f66"><span>© 2026 Ben Müllers · github.com/mllsm66/woordjes-app</span><span>Seite <span class=pageNumber></span> von <span class=totalPages></span></span></div>')
+               footer_template='<div style="width:100%;margin:0 16mm;display:flex;justify-content:space-between;font:8pt Fira Sans,sans-serif;color:#5f5f66"><span>© 2026 · woordjes.de</span><span>Seite <span class=pageNumber></span> von <span class=totalPages></span></span></div>')
         pg.set_viewport_size({'width': 794, 'height': 1123})
         pg.screenshot(path=f'/tmp/guide-{name}.png', full_page=True)
     print('ok')
