@@ -6,10 +6,20 @@ ohne App Store, ohne Konto und ohne Server.
 **App öffnen:** https://woordjes.de
 
 <p>
-  <img src="docs/screenshots/uebersicht.png" width="200" alt="Hauptmenü mit aufgeklappter Liste">
-  <img src="docs/screenshots/karte-vorne.png" width="200" alt="Karteikarte, Vorderseite">
-  <img src="docs/screenshots/karte-hinten.png" width="200" alt="Karteikarte, aufgedeckt, mit Notiz">
-  <img src="docs/screenshots/auswertung.png" width="200" alt="Auswertung nach einer Runde">
+  <img src="docs/screenshots/hauptmenue.png" width="190" alt="Hauptmenü mit aufgeklappter Liste">
+  <img src="docs/screenshots/karte-vorne.png" width="190" alt="Karteikarte, Vorderseite">
+  <img src="docs/screenshots/karte-hinten.png" width="190" alt="Karteikarte, aufgedeckt, mit Notiz">
+  <img src="docs/screenshots/auswertung.png" width="190" alt="Auswertung nach einer Runde">
+</p>
+<p>
+  <img src="docs/screenshots/importieren.png" width="190" alt="Menü „Liste importieren“">
+  <img src="docs/screenshots/menue.png" width="190" alt="Menü einer Liste: Bearbeiten, Teilen, Löschen">
+  <img src="docs/screenshots/teilen.png" width="190" alt="Liste als Link teilen">
+  <img src="docs/screenshots/bearbeiten.png" width="190" alt="Liste bearbeiten">
+</p>
+<p>
+  <img src="docs/screenshots/hauptmenue-dunkel.png" width="190" alt="Hauptmenü im dunklen Modus">
+  <img src="docs/screenshots/karte-dunkel.png" width="190" alt="Karteikarte im dunklen Modus">
 </p>
 
 ## Für Schülerinnen und Schüler
