@@ -153,6 +153,10 @@ dialog.alert[open]{animation:pop .15s ease-out}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}}
 .ans b{font-size:28px;font-weight:600;color:var(--ink);word-break:break-word}
 .note{margin-top:8px;padding:10px 14px;border-radius:12px;background:var(--bg);color:var(--text);font-size:17px;white-space:pre-line;text-align:left;align-self:center;max-width:100%}
+.note+#hint{margin-top:12px}
+mark.art{background:var(--accent);color:var(--on);border-radius:6px;padding:0 5px;text-decoration:underline 2px;text-underline-offset:5px}
+.artdiff{align-self:center;display:inline-flex;gap:6px;align-items:center;padding:4px 12px;border-radius:999px;border:1.5px solid var(--accent);font-size:15px;font-weight:600}
+.artdiff::before{content:'!';display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:9px;background:var(--accent);color:var(--on);font-size:12px;font-weight:800}
 .note small{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
 .grade{display:flex;gap:12px;margin-top:16px}
 .grade button{flex:1;min-height:64px;border-radius:12px;font-weight:600;font-size:19px;color:var(--grade-text)}
@@ -492,19 +496,26 @@ function start(name,ids,l){const d=db.decks[name],o=d.opt||{};
     if(max)ids=ids.slice(0,max)}
   if(!ids.length)return toast('Keine Karten in dieser Auswahl.');
   d.session={ids,i:0,ok:[],bad:[],l:l||''};save();study(name)}
+// Artikel: het ≙ das, de ≙ der/die. Weicht das ab, wird es nach dem Aufdecken markiert.
+const artNL=w=>(w.match(/^(de|het)\s/i)||[])[1]?.toLowerCase(),artDE=w=>(w.match(/^(der|die|das)\s/i)||[])[1]?.toLowerCase();
+const artDiff=c=>{const n=artNL(c.q),d=artDE(c.a);return !!(n&&d&&(n==='het')!==(d==='das'))};
+const withArt=(w,on)=>on?w.replace(/^(\S+)(\s)/,(m,a,sp)=>`<mark class="art">${esc(a)}</mark>${sp}`).replace(/^(<mark[^>]*>.*?<\/mark>\s)(.*)$/s,(m,a,rest)=>a+esc(rest)):esc(w);
 function study(name){view='study';const d=db.decks[name],s=d.session;if(s.i>=s.ids.length)return summary(name);
-  const c=d.cards[s.ids[s.i]],nl=d.dir==='nl';let shown=false;
+  const c=d.cards[s.ids[s.i]],nl=d.dir==='nl',diff=artDiff(c);let shown=false;
+  // Notiz gehört zur niederländischen Seite: bei NL → DE sofort sichtbar, bei DE → NL erst mit der Antwort
+  const note=c.m?`<span class="note"><small>Notiz</small>${esc(c.m)}</span>`:'';
   app.innerHTML=`<div class="top"><button class="back" data-act="home">${I.chevL}<span>Zurück zum Hauptmenü</span></button><span class="muted">${s.i+1} / ${s.ids.length}</span></div>
   <div class="pbar"><i style="width:${s.i/s.ids.length*100}%"></i></div>
   <button class="flash" id="card" aria-live="polite">
     <span class="lang">${nl?'Niederländisch':'Deutsch'}${c.l?' · '+esc(lab(c.l)):''}</span>
     <span class="rep">${c.n?c.n+'. Wiederholung':'Zum ersten Mal'}</span>
-    <span class="word">${esc(nl?c.q:c.a)}</span>
+    <span class="word" id="qword">${esc(nl?c.q:c.a)}</span>${nl?note:''}
     <span class="muted" id="hint">Antippen zum Aufdecken</span>
   </button>
   <div class="grade"><button class="no" disabled>✗ Nicht gewusst</button><button class="yes" disabled>✓ Gewusst</button></div>`;
   $('#card').onclick=()=>{if(shown)return;shown=true;$('#card').classList.add('open');
-    $('#hint').outerHTML=`<span class="ans"><span class="lang">${nl?'Deutsch':'Niederländisch'}</span><b>${esc(nl?c.a:c.q)}</b>${c.m?`<span class="note"><small>Notiz</small>${esc(c.m)}</span>`:''}</span>`;
+    if(diff)$('#qword').innerHTML=withArt(nl?c.q:c.a,true);
+    $('#hint').outerHTML=`<span class="ans"><span class="lang">${nl?'Deutsch':'Niederländisch'}</span><b>${withArt(nl?c.a:c.q,diff)}</b>${diff?`<span class="artdiff">Anderer Artikel als im Deutschen</span>`:''}${nl?'':note}</span>`;
     document.querySelectorAll('.grade button').forEach(b=>b.disabled=false)};
   $('.no').onclick=()=>grade(name,0);$('.yes').onclick=()=>grade(name,1)}
 function grade(name,ok){const d=db.decks[name],s=d.session,id=s.ids[s.i],c=d.cards[id];
@@ -541,7 +552,8 @@ de fiets;das Fahrrad;1;Ik ga met de fiets naar school.
 het huis;das Haus;1;
 lekker;lecker;1;Wird auch für „schön, angenehm“ benutzt.
 de stoel;der Stuhl;1;
-gaan;gehen;1;Hij is naar huis gegaan. – Er ist nach Hause gegangen.
+de auto;das Auto;1;Ik ga met de auto naar Venlo.
+gaan;gehen;1;Hij is naar huis gegaan.
 de winkel;das Geschäft;Einkaufen;
 gezellig;gemütlich;Einkaufen;Typisch niederländisch, kaum zu übersetzen.
 duur;teuer;Einkaufen;
