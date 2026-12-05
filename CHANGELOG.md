@@ -16,6 +16,7 @@
 ### Verbessert
 - Abweichende Artikel (de/het) werden nur noch bei niederländischen Listen markiert.
 - Ein Link, der bei bereits geöffneter App aufgerufen wird, wird jetzt sofort eingelesen.
+- Die Abfragerichtung wird über ein Menü gewählt und auch bei langen Sprachnamen vollständig angezeigt.
 - Korrekte Einzahl: „1 Vokabel“ statt „1 Vokabeln“.
 
 ### Sicherheit
