@@ -84,7 +84,9 @@ svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .group{background:var(--bg);border-radius:12px;overflow:hidden}
 .grow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:0 4px 0 14px}
 .grow+.grow{border-top:1px solid var(--line)}
-.grow select{background:transparent;border:0;color:var(--ink);font-weight:500;text-align:right;min-height:44px;padding:0 10px;max-width:65%;appearance:auto}
+.grow select{background:transparent;border:0;color:var(--ink);font-weight:500;text-align:right;min-height:44px;padding:0 4px 0 6px;width:auto;flex:none;appearance:auto}
+
+.grow>span:first-child{flex:none}
 .hint{font-size:13px;color:var(--muted);text-align:center}
 
 /* leerer Zustand */
@@ -134,7 +136,11 @@ dialog.alert[open]{animation:pop .15s ease-out}
 /* Bearbeiten */
 .erow{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--bg);border-radius:12px;padding:10px 48px 10px 10px}
 .erow input{min-height:42px;border-radius:9px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px;min-width:0}
-.erow [data-f=q],.erow [data-f=a]{grid-column:span 2}.erow [data-f=m]{grid-column:span 3}
+.erow input{grid-column:span 2}
+.egrid{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center}
+.pickrow{width:100%;text-align:left;font-size:17px}.pickrow .val{display:flex;align-items:center;gap:2px;color:var(--ink);font-weight:500;min-width:0}.pickrow .val>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.pickrow .val svg.i{width:16px;height:16px;color:var(--muted)}
+.chk{cursor:pointer;padding-right:14px}.chk input{width:22px;height:22px;accent-color:#ca8a04;flex:none}.chk small{font-size:13px;margin-left:4px}
+.note.ex{font-style:italic}
 .erow .del{position:absolute;top:8px;right:4px;width:40px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--bad)}
 
 /* Lernen */
@@ -183,7 +189,7 @@ ol.plain{padding-left:22px;margin:8px 0}ol.plain li{margin:6px 0}
 <input type="file" id="file" accept=".xlsx,.csv,.txt,.tsv,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
 <script>
 {
-const KEY='woordjes-v1',APP_URL='https://woordjes.de/';
+const KEY='woordjes-v1',APP_URL='https://woordjes.de/',VERSION='1.3';
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let db;try{db=JSON.parse(localStorage.getItem(KEY))||{decks:{}}}catch{db={decks:{}}}
@@ -218,21 +224,30 @@ const I={
   x:sv('<path d="M6 6l12 12M18 6 6 18"/>'),
   dots:sv('<circle cx="6" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18" cy="12" r="1.2" fill="currentColor"/>'),
   plusSq:sv('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>'),
+  check:sv('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
+  chevD:sv('<path d="m6 9 6 6 6-6"/>'),
   upload:sv('<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/>'),
 };
 const MARK=`<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#facc15"/><g transform="rotate(-6 32 32)"><rect x="14" y="11" width="36" height="42" rx="6" fill="#fff"/><rect x="20" y="21" width="24" height="6" rx="3" fill="#1c1c1e"/><rect x="23" y="36" width="18" height="6" rx="3" fill="#facc15"/></g></svg>`;
 const HERO=`<svg viewBox="0 0 160 160" aria-hidden="true"><g transform="rotate(8 80 80)"><rect x="38" y="22" width="84" height="110" rx="14" fill="var(--accent)" opacity=".45"/></g><g transform="rotate(-6 80 80)"><rect x="34" y="24" width="92" height="114" rx="15" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><rect x="50" y="52" width="60" height="12" rx="6" fill="var(--text)"/><rect x="48" y="80" width="64" height="3" rx="1.5" fill="var(--line)"/><rect x="58" y="98" width="44" height="12" rx="6" fill="var(--accent)"/></g></svg>`;
 
 // ---------- Daten ----------
-// Karte: q=NL, a=DE, l=Lektion (Nummer oder Name), m=Notiz, b=Stufe 0..3, n=wie oft abgefragt
+// Karte: q=Zielsprache, a=Deutsch, l=Lektion, x=Beispielsatz Zielsprache, y=Beispielsatz Deutsch, m=Notiz,
+//        b=Stufe 0..3, n=wie oft abgefragt. Liste: lang=Name der Zielsprache (z. B. „Englisch“).
 const status=c=>!c.n?'unbearbeitet':c.b===0?'falsch':c.b>=3?'sicher':'gewusst';
 const KEYS=['sicher','gewusst','falsch','unbearbeitet'];
 const COLORS={sicher:'var(--sky)',gewusst:'var(--ok)',falsch:'var(--bad)',unbearbeitet:'var(--line)'};
 const LABEL={sicher:'Sicher',gewusst:'Gewusst',falsch:'Nicht gewusst',unbearbeitet:'Unbearbeitet'};
 const lab=l=>/^\d+$/.test(l)?'Lektion '+l:l,labQ=l=>/^\d+$/.test(l)?'Lektion '+l:'„'+l+'“';
+const DEF_LANG='Niederländisch',langOf=d=>d.lang||DEF_LANG,shortLang=l=>l.length>14&&l.includes(' ')?l.split(' ').pop():l,isNL=lang=>/niederl|nederl|dutch/i.test(lang);
+const F=['q','a','l','m','x','y']; // Reihenfolge im Link
+// Grenzen gegen präparierte Riesen-Dateien und -Links
+const LIM={file:10e6,unzip:30e6,link:5e6,rows:5000,cell:500,name:80};
+const voc=n=>n===1?'1 Vokabel':n+' Vokabeln';
+const cut=(v,n=LIM.cell)=>String(v??'').trim().slice(0,n);
 let view='home';const expanded=new Set();
 
-// ---------- Import: CSV, TXT, XLSX ----------
+// ---------- Import: XLSX (alle Tabellenblätter), CSV, TXT ----------
 function parseCSV(t){
   t=t.replace(/^﻿/,'');
   const first=t.split(/\r?\n/)[0];
@@ -246,72 +261,98 @@ function parseCSV(t){
     else if(c!=='\r')f+=c}
   row.push(f);rows.push(row);return rows;
 }
-function cleanRows(rows){
-  const out=rows.map(r=>[0,1,2,3].map(i=>String(r[i]??'').trim())).filter(r=>r[0]&&r[1]);
-  if(out[0]&&/niederl|nederl|deutsch|duits|lektion|notiz/i.test(out[0].join(' ')))out.shift();
-  return out;
+// Ein Tabellenblatt → {lang, rows}. Neues Format: Kopfzeile, A=Zielsprache (Überschrift = Sprachname), B=Deutsch,
+// C=Beispielsatz Zielsprache, D=Beispielsatz Deutsch, E=Notiz, Lektion = Blattname.
+// Altes Format (A, B, C=Lektion, D=Notiz) wird an der Kopfzeile oder ihrem Fehlen erkannt.
+function mapSheet(rows,sheetName){
+  rows=rows.filter(r=>r&&r.some(v=>String(v??'').trim()));
+  let lang='',col={q:0,a:1,l:2,m:3},hasHead=rows[0]&&/deutsch|duits|german/i.test(String(rows[0][1]??''));
+  if(hasHead){const raw=rows.shift(),h=raw.map(v=>String(v??'').toLowerCase());lang=cut(raw[0],40);
+    col={q:0,a:1};h.forEach((t,i)=>{if(i<2)return;
+      if(/lektion|kapitel/.test(t))col.l=i;else if(/beispiel/.test(t))col[/deutsch|duits|german/.test(t)?'y':'x']=i;else if(/notiz|hinweis|bemerk/.test(t))col.m=i});
+    lang=lang.charAt(0).toUpperCase()+lang.slice(1)}
+  const sheetLesson=hasHead&&col.l===undefined?cut(sheetName,60):'';
+  const out=rows.map(r=>{const o={};for(const k of F)o[k]=col[k]===undefined?'':cut(r[col[k]]);if(!o.l)o.l=sheetLesson;return o}).filter(o=>o.q&&o.a);
+  return{lang:/^(niederl|nederl)/i.test(lang)?DEF_LANG:lang,rows:out};
 }
-// Minimaler XLSX-Leser: ZIP-Verzeichnis lesen, XML entpacken, erste Tabelle auslesen
+async function inflate(bytes,max){ // entpacken mit Obergrenze
+  const r=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();let n=0;const parts=[];
+  for(;;){const{done,value}=await r.read();if(done)break;n+=value.length;if(n>max){r.cancel();throw new Error('zu groß')}parts.push(value)}
+  return new TextDecoder().decode(await new Blob(parts).arrayBuffer());
+}
+// Minimaler XLSX-Leser: ZIP-Verzeichnis lesen, XML entpacken, alle Tabellenblätter in Reihenfolge der Mappe auslesen
 async function readXlsx(buf){
   const u=new Uint8Array(buf),dv=new DataView(buf),td=new TextDecoder();
   let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw 0;
-  const files={};let p=dv.getUint32(e+16,true);
+  const files={};let p=dv.getUint32(e+16,true),total=0;
   for(let i=0,n=dv.getUint16(e+10,true);i<n;i++){
     const nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true);
     files[td.decode(u.subarray(p+46,p+46+nl))]={m:dv.getUint16(p+10,true),size:dv.getUint32(p+20,true),off:dv.getUint32(p+42,true)};
     p+=46+nl+xl+cl}
   const get=async name=>{const f=files[name];if(!f)return null;
     const s=f.off+30+dv.getUint16(f.off+26,true)+dv.getUint16(f.off+28,true),d=u.subarray(s,s+f.size);
-    return f.m===0?td.decode(d):new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()};
+    const t=f.m===0?td.decode(d):await inflate(d,LIM.unzip-total);total+=t.length;return t};
   const X=s=>new DOMParser().parseFromString(s,'application/xml'),tags=(n,t)=>[...n.getElementsByTagName(t)];
-  let sheet='xl/worksheets/sheet1.xml';
-  try{const rid=X(await get('xl/workbook.xml')).getElementsByTagName('sheet')[0].getAttribute('r:id');
-    for(const r of tags(X(await get('xl/_rels/workbook.xml.rels')),'Relationship'))if(r.getAttribute('Id')===rid){const t=r.getAttribute('Target');sheet=t.startsWith('/')?t.slice(1):'xl/'+t}}catch{}
+  const rels={};for(const r of tags(X(await get('xl/_rels/workbook.xml.rels')),'Relationship')){const t=r.getAttribute('Target');rels[r.getAttribute('Id')]=t.startsWith('/')?t.slice(1):'xl/'+t}
   const sst=await get('xl/sharedStrings.xml'),ss=sst?tags(X(sst),'si').map(si=>tags(si,'t').map(t=>t.textContent).join('')):[];
-  const rows=[];
-  for(const r of tags(X(await get(sheet)),'row')){const row=[];
-    for(const c of tags(r,'c')){const ref=(c.getAttribute('r')||'').replace(/\d/g,''),t=c.getAttribute('t');
-      const col=ref?[...ref].reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1:row.length;let v;
-      if(t==='inlineStr')v=tags(c,'t').map(x=>x.textContent).join('');
-      else{const ve=c.getElementsByTagName('v')[0];v=ve?ve.textContent:'';if(t==='s')v=ss[+v]??''}
-      row[col]=v}
-    rows.push(Array.from(row,x=>x??''))}
-  return rows;
+  const sheets=[];
+  for(const sh of tags(X(await get('xl/workbook.xml')),'sheet')){
+    if(sh.getAttribute('state')==='hidden')continue;
+    const xml=await get(rels[sh.getAttribute('r:id')]);if(!xml)continue;const rows=[];
+    for(const r of tags(X(xml),'row')){const row=[];
+      for(const c of tags(r,'c')){const ref=(c.getAttribute('r')||'').replace(/\d/g,''),t=c.getAttribute('t');
+        const col=ref?[...ref].reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1:row.length;if(col<0||col>30)continue;let v;
+        if(t==='inlineStr')v=tags(c,'t').map(x=>x.textContent).join('');
+        else{const ve=c.getElementsByTagName('v')[0];v=ve?ve.textContent:'';if(t==='s')v=ss[+v]??''}
+        row[col]=v}
+      rows.push(Array.from(row,x=>x??''));if(rows.length>LIM.rows)break}
+    sheets.push({name:sh.getAttribute('name')||'',rows})}
+  return sheets;
 }
-async function importFile(f){
-  try{const buf=await f.arrayBuffer();let rows;
-    if(/\.xlsx$/i.test(f.name)||new Uint8Array(buf.slice(0,2))[0]===0x50)rows=await readXlsx(buf);
-    else{let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{t=new TextDecoder('windows-1252').decode(buf)}rows=parseCSV(t)}
-    closeSheet();importDeck(f.name.replace(/\.[^.]+$/,''),cleanRows(rows));
-  }catch{toast('Die Datei konnte nicht gelesen werden. Erlaubt sind .xlsx, .csv und .txt.')}
+async function readFile(f){
+  if(f.size>LIM.file)throw new Error('zu groß');
+  const buf=await f.arrayBuffer(),zip=new Uint8Array(buf.slice(0,2));
+  const sheets=zip[0]===0x50&&zip[1]===0x4b?await readXlsx(buf):[{name:'',rows:parseCSV((()=>{try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{return new TextDecoder('windows-1252').decode(buf)}})())}];
+  let lang='',rows=[];for(const sh of sheets){const m=mapSheet(sh.rows,sh.name);if(m.rows.length){lang=lang||m.lang;rows=rows.concat(m.rows)}}
+  return{lang,rows:rows.slice(0,LIM.rows)};
 }
-function importDeck(name,rows,silent){
-  if(!rows.length)return toast('Keine Vokabeln gefunden. Spalten: Niederländisch, Deutsch, Lektion, Notiz.');
-  const old=db.decks[name],keep={};
-  if(old)old.cards.forEach(c=>keep[c.q+'|'+c.a]=c);
-  const cards=rows.map(([q,a,l,m])=>{const k=keep[q+'|'+a];return{q,a,l:l||'',m:m||'',b:k?k.b:0,n:k?k.n:0}});
+// mode 'replace': Liste = Inhalt (Datei-Import). 'merge': neue Wörter dazu, bekannte aktualisieren (Link, „Aus Datei ergänzen“).
+function importDeck(name,{lang,rows},mode='replace'){
+  name=cut(name,LIM.name)||'Liste';
+  if(!rows.length)return toast('Keine Vokabeln gefunden. Spalte A Zielsprache, Spalte B Deutsch.');
+  const old=db.decks[name],key=c=>c.q+'|'+c.a,keep=new Map((old?old.cards:[]).map(c=>[key(c),c]));
+  const fresh=r=>{const k=keep.get(key(r));return{...r,b:k?k.b:0,n:k?k.n:0}};
+  let cards,added=0;
+  if(mode==='merge'&&old){cards=old.cards.slice();const idx=new Map(cards.map((c,i)=>[key(c),i]));
+    for(const r of rows){const i=idx.get(key(r));if(i===undefined){idx.set(key(r),cards.length);cards.push(fresh(r));added++}else cards[i]={...cards[i],x:r.x||cards[i].x,y:r.y||cards[i].y,m:r.m||cards[i].m}}}
+  else{const seen=new Set();cards=rows.filter(r=>!seen.has(key(r))&&seen.add(key(r))).map(fresh)}
   const sess=old&&old.session&&!old.session.ids.some(i=>i>=cards.length)?old.session:null;
-  db.decks[name]={name,cards,session:sess,dir:old?old.dir:'nl',opt:old?old.opt:{}};
-  save();expanded.add(name);home();
-  if(!silent)toast(`„${name}“: ${cards.length} Vokabeln ${old?'aktualisiert – dein Fortschritt bleibt':'hinzugefügt'}.`);
+  db.decks[name]={name,lang:lang||(old&&old.lang)||DEF_LANG,cards,session:sess,dir:old?old.dir:'nl',opt:old?old.opt:{}};
+  save();expanded.add(name);closeSheet();home();
+  toast(!old?`„${name}“: ${voc(cards.length)} hinzugefügt.`:mode==='merge'?`„${name}“: ${added===1?'1 neue Vokabel':added+' neue Vokabeln'} ergänzt – dein Lernstand bleibt.`:`„${name}“: ${voc(cards.length)} aktualisiert – dein Lernstand bleibt.`);
 }
-$('#file').onchange=e=>{const f=e.target.files[0];if(f)importFile(f);e.target.value=''};
+async function importFile(f,into){
+  let parsed;try{parsed=await readFile(f)}catch{return toast('Die Datei konnte nicht gelesen werden. Erlaubt sind .xlsx, .csv und .txt bis 10 MB.')}
+  closeSheet();if(into)importDeck(into,{...parsed,lang:parsed.lang||langOf(db.decks[into])},'merge');else importDeck(f.name.replace(/\.[^.]+$/,''),parsed);
+}
+let fileTarget=null;
+$('#file').onchange=e=>{const f=e.target.files[0];if(f)importFile(f,fileTarget);e.target.value=''};
 
 // ---------- Teilen per Link (Liste steckt komprimiert im Link, kein Server) ----------
 const b64=u=>{let t='';u.forEach(x=>t+=String.fromCharCode(x));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const base=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:APP_URL;
 async function makeLink(d){
-  const json=JSON.stringify({v:1,n:d.name,c:d.cards.map(c=>{const r=[c.q,c.a,c.l,c.m];while(r.length>2&&!r[r.length-1])r.pop();return r})});
+  const json=JSON.stringify({v:2,n:d.name,g:langOf(d),c:d.cards.map(c=>{const r=F.map(k=>c[k]||'');while(r.length>2&&!r[r.length-1])r.pop();return r})});
   const z=await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();
   return base()+'#l='+b64(new Uint8Array(z));
 }
 async function readLink(text){
   let t=String(text);for(let i=0;i<3&&/%23|%3D/i.test(t);i++)try{t=decodeURIComponent(t)}catch{break}
   const m=t.match(/#l=([A-Za-z0-9_-]+)/);if(!m)throw 0;
-  const s=new Blob([unb64(m[1])]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-  const o=JSON.parse(await new Response(s).text());
-  return{name:String(o.n),rows:cleanRows(o.c)};
+  const o=JSON.parse(await inflate(unb64(m[1]),LIM.link));if(!o||!Array.isArray(o.c))throw 0;
+  const rows=o.c.slice(0,LIM.rows).filter(Array.isArray).map(r=>{const c={};F.forEach((k,i)=>c[k]=cut(r[i]));return c}).filter(c=>c.q&&c.a);
+  return{name:cut(o.n,LIM.name),lang:cut(o.g,40)||DEF_LANG,rows};
 }
 async function copy(t,label){try{
   if(label&&window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([t],{type:'text/plain'}),
@@ -361,65 +402,76 @@ function confirmDelete(name,run){
 // ---------- Importieren ----------
 function importMenu(btn){openMenu(btn,[
   {label:'Aus Link importieren',icon:I.link,run:linkSheet},
-  {label:'Aus Datei importieren',icon:I.doc,run:fileSheet}])}
+  {label:'Aus Datei importieren',icon:I.doc,run:()=>fileSheet()}])}
 function linkSheet(){
   openSheet('Aus Link importieren',`<label for="paste" class="muted">Link von deiner Lehrkraft hier einfügen:</label>
-    <textarea id="paste" class="field" rows="3" autocomplete="off" placeholder="https://woordjes.de/#l=…"></textarea>`,
+    <textarea id="paste" class="field" rows="3" autocomplete="off" placeholder="https://woordjes.de/#l=…"></textarea>
+    <p class="muted">Gehört der Link zu einer Liste, die du schon hast, werden die neuen Vokabeln dort ergänzt. Dein Lernstand bleibt.</p>`,
     {right:'<button class="r" id="addlink" disabled>Hinzufügen</button>'});
   const ta=$('#paste'),ok=$('#addlink');ta.oninput=()=>ok.disabled=!ta.value.trim();
-  ok.onclick=async()=>{try{const{name,rows}=await readLink(ta.value);closeSheet();importDeck(name,rows)}catch{toast('Das ist kein gültiger Woordjes-Link.')}};
+  ok.onclick=async()=>{let p;try{p=await readLink(ta.value)}catch{return toast('Das ist kein gültiger Woordjes-Link.')}closeSheet();importDeck(p.name,p,'merge')};
   ta.focus();
 }
-function fileSheet(){
-  openSheet('Aus Datei importieren',`<div class="drop" id="drop">${I.upload}
+// into = Name einer bestehenden Liste → Vokabeln dort ergänzen
+function fileSheet(into){
+  fileTarget=into||null;
+  openSheet(into?'Aus Datei ergänzen':'Aus Datei importieren',`${into?`<p>Neue Vokabeln werden zu <b>${esc(into)}</b> hinzugefügt. Vorhandene Wörter werden aktualisiert, dein Lernstand bleibt.</p>`:''}
+    <div class="drop" id="drop">${I.upload}
       <b style="color:var(--text)">Datei hierher ziehen</b><span>Excel (.xlsx), CSV oder TXT</span>
       <button class="btn primary" id="pick" style="max-width:260px">Datei auswählen</button></div>
-    <p class="muted">Spalten: A Niederländisch · B Deutsch · C Lektion (Nummer oder Name) · D Notiz. <a href="woordjes-vorlage.xlsx" download>Vorlage herunterladen</a></p>`);
+    <p class="muted">Jedes Tabellenblatt ist eine Lektion. Spalten: A Zielsprache · B Deutsch · C Beispielsatz Zielsprache · D Beispielsatz Deutsch · E Notiz. <a href="woordjes-vorlage.xlsx" download>Vorlage herunterladen</a></p>`);
   const d=$('#drop');$('#pick').onclick=()=>$('#file').click();
   d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');
-  d.ondrop=e=>{e.preventDefault();d.classList.remove('over');const f=e.dataTransfer.files[0];if(f)importFile(f)};
+  d.ondrop=e=>{e.preventDefault();d.classList.remove('over');const f=e.dataTransfer.files[0];if(f)importFile(f,fileTarget)};
 }
 
 // ---------- Teilen, Bearbeiten, Löschen ----------
 function moreMenu(btn,name){openMenu(btn,[
   {label:'Bearbeiten',icon:I.pencil,run:()=>editSheet(name)},
+  {label:'Aus Datei ergänzen',icon:I.doc,run:()=>fileSheet(name)},
   {label:'Als Link teilen',icon:I.share,run:()=>shareSheet(name)},'-',
   {label:'Löschen',icon:I.trash,danger:true,run:()=>confirmDelete(name,()=>{delete db.decks[name];expanded.delete(name);save();home();toast(`„${name}“ gelöscht.`)})}])}
 async function shareSheet(name){
-  const d=db.decks[name];let url;try{url=await makeLink(d)}catch{return toast('Teilen geht in diesem Browser nicht.')}
-  const canShare=!!navigator.share;
-  openSheet('Als Link teilen',`<div><b>${esc(name)}</b><div class="muted">${d.cards.length} Vokabeln</div></div>
-    <input class="field" readonly value="${esc(url)}" aria-label="Link zur Liste" id="sl">
+  const d=db.decks[name],ls=lessons(d),sel=new Set();let url;
+  const build=async()=>{const part=sel.size?{...d,cards:d.cards.filter(c=>sel.has(c.l))}:d;
+    try{url=await makeLink(part)}catch{return toast('Teilen geht in diesem Browser nicht.')}
+    $('#sl').value=url;$('#scount').textContent=voc(part.cards.length);
+    $('#slong').hidden=url.length<=6000};
+  openSheet('Als Link teilen',`<div><b>${esc(name)}</b><div class="muted"><span id="scount"></span> · ${esc(langOf(d))}</div></div>
+    ${ls.length>1?`<div class="group" id="spick"><div class="grow"><span>Nur bestimmte Lektionen teilen</span></div>
+      ${ls.map((l,i)=>`<label class="grow chk"><span>${esc(lab(l))}</span><input type="checkbox" data-i="${i}"></label>`).join('')}</div>
+      <p class="muted">Tipp: Teile nach und nach nur die neue Lektion. Bei deinen Schülern landet sie in derselben Liste – der Link bleibt kurz.</p>`:''}
+    <input class="field" readonly aria-label="Link zur Liste" id="sl">
+    <p class="muted" id="slong" hidden><b>Sehr langer Link – in Teams besser nur die neuen Lektionen teilen.</b></p>
     <div class="stack"><button class="btn primary" id="cp">${I.copy}Link kopieren</button>
-    ${canShare?`<button class="btn sec" id="sys">${I.share}Teilen …</button>`:''}</div>
-    <p class="muted">Tipp: In Teams eingefügt erscheint der kopierte Link als „Woordjes: ${esc(name)}“.${url.length>6000?' <b>Sehr lange Liste – in Teams besser pro Lektion teilen.</b>':''}</p>`);
+    ${navigator.share?`<button class="btn sec" id="sys">${I.share}Teilen …</button>`:''}</div>
+    <p class="muted">In Teams eingefügt erscheint der kopierte Link als „Woordjes: ${esc(name)}“.</p>`);
+  $('#spick')?.addEventListener('change',e=>{const l=ls[+e.target.dataset.i];e.target.checked?sel.add(l):sel.delete(l);build()});
   $('#sl').onclick=e=>e.target.select();
-  $('#cp').onclick=()=>copy(url,'Woordjes: '+name);
-  if(canShare)$('#sys').onclick=()=>navigator.share({title:'Woordjes: '+name,text:`Vokabelliste „${name}“ für Woordjes`,url}).catch(()=>{});
+  $('#cp').onclick=()=>url&&copy(url,'Woordjes: '+name);
+  if(navigator.share)$('#sys').onclick=()=>url&&navigator.share({title:'Woordjes: '+name,text:`Vokabelliste „${name}“ für Woordjes`,url}).catch(()=>{});
+  await build();
 }
 function editSheet(name){
-  const d=db.decks[name];
-  const row=(c,i)=>`<div class="erow" data-r>
-    <input aria-label="Niederländisch, Zeile ${i+1}" placeholder="Niederländisch" value="${esc(c.q)}" data-f="q">
-    <input aria-label="Deutsch, Zeile ${i+1}" placeholder="Deutsch" value="${esc(c.a)}" data-f="a">
-    <input aria-label="Lektion, Zeile ${i+1}" placeholder="Lektion" value="${esc(c.l)}" data-f="l">
-    <input aria-label="Notiz, Zeile ${i+1}" placeholder="Notiz (optional)" value="${esc(c.m)}" data-f="m">
+  const d=db.decks[name],L=langOf(d);
+  const inp=(f,ph,v,i)=>`<input aria-label="${ph}, Zeile ${i+1}" placeholder="${ph}" value="${esc(v)}" data-f="${f}" maxlength="${LIM.cell}">`;
+  const row=(c,i)=>`<div class="erow" data-r>${inp('q',esc(L),c.q,i)}${inp('a','Deutsch',c.a,i)}${inp('x','Beispielsatz '+esc(L),c.x,i)}${inp('y','Beispielsatz Deutsch',c.y,i)}${inp('l','Lektion',c.l,i)}${inp('m','Notiz',c.m,i)}
     <button class="del" aria-label="Zeile ${i+1} löschen" data-del>${I.minus}</button></div>`;
-  openSheet('Liste bearbeiten',`<label class="muted" for="ename">Name der Liste</label>
-    <input id="ename" class="field" value="${esc(name)}">
+  openSheet('Liste bearbeiten',`<div class="egrid"><label class="muted" for="ename">Name der Liste</label><input id="ename" class="field" value="${esc(name)}" maxlength="${LIM.name}">
+    <label class="muted" for="elang">Sprache</label><input id="elang" class="field" value="${esc(L)}" maxlength="40"></div>
     <div class="stack" id="erows">${d.cards.map(row).join('')}</div>
     <button class="btn sec" id="eadd">${I.plus}Vokabel hinzufügen</button>`,{right:'<button class="r" id="esave">Sichern</button>'});
   const box=$('#erows');
   box.onclick=e=>{const b=e.target.closest('[data-del]');if(b)b.closest('[data-r]').remove()};
-  $('#eadd').onclick=()=>{box.insertAdjacentHTML('beforeend',row({q:'',a:'',l:'',m:''},box.children.length));box.lastElementChild.querySelector('input').focus()};
+  $('#eadd').onclick=()=>{box.insertAdjacentHTML('beforeend',row({},box.children.length));box.lastElementChild.querySelector('input').focus()};
   $('#esave').onclick=()=>{
-    const nn=$('#ename').value.trim()||name;
+    const nn=cut($('#ename').value,LIM.name)||name,lang=cut($('#elang').value,40)||L;
     if(nn!==name&&db.decks[nn])return toast(`Es gibt schon eine Liste „${nn}“.`);
-    const rows=[...box.querySelectorAll('[data-r]')].map(r=>['q','a','l','m'].map(f=>r.querySelector(`[data-f="${f}"]`).value.trim())).filter(r=>r[0]&&r[1]);
-    if(!rows.length)return toast('Mindestens eine Vokabel mit Niederländisch und Deutsch eintragen.');
-    const keep={};d.cards.forEach(c=>keep[c.q+'|'+c.a]=c);
-    const cards=rows.map(([q,a,l,m])=>{const k=keep[q+'|'+a];return{q,a,l,m,b:k?k.b:0,n:k?k.n:0}});
-    delete db.decks[name];db.decks[nn]={...d,name:nn,cards,session:null};
+    const rows=[...box.querySelectorAll('[data-r]')].map(r=>{const o={};for(const f of F)o[f]=cut(r.querySelector(`[data-f="${f}"]`).value);return o}).filter(o=>o.q&&o.a);
+    if(!rows.length)return toast('Mindestens eine Vokabel mit beiden Sprachen eintragen.');
+    const keep=new Map(d.cards.map(c=>[c.q+'|'+c.a,c]));
+    const cards=rows.map(r=>{const k=keep.get(r.q+'|'+r.a);return{...r,b:k?k.b:0,n:k?k.n:0}});
+    delete db.decks[name];db.decks[nn]={...d,name:nn,lang,cards,session:null};
     if(expanded.delete(name))expanded.add(nn);save();closeSheet();home();toast('Änderungen gesichert.');
   };
 }
@@ -452,27 +504,42 @@ function stats(cards){const s={};KEYS.forEach(k=>s[k]=0);cards.forEach(c=>s[stat
 function prog(cards){const s=stats(cards),n=cards.length||1;
   return `<span class="prog" role="img" aria-label="${KEYS.map(k=>LABEL[k]+' '+s[k]).join(', ')}">${KEYS.map(k=>`<i style="width:${s[k]/n*100}%;background:${COLORS[k]}"></i>`).join('')}</span>`}
 function legend(cards){const s=stats(cards);return `<div class="legend" aria-hidden="true">${KEYS.map(k=>`<span><span class="dot" style="background:${COLORS[k]}"></span>${LABEL[k]} ${s[k]}</span>`).join('')}</div>`}
+const lessons=d=>[...new Set(d.cards.map(c=>c.l).filter(Boolean))];
+// Gewählte Lektionen (leer = alle); alte Einzelauswahl opt.l wird übernommen
+const chosen=d=>{const o=d.opt||{},ls=lessons(d),pick=(o.ls||(o.l?[o.l]:[])).filter(l=>ls.includes(l));return pick.length===ls.length?[]:pick};
+const chosenText=d=>{const c=chosen(d);return !c.length?'Alle':c.length===1?lab(c[0]):`${c.length} ausgewählt`};
 function mod(d){
-  const open=expanded.has(d.name),s=d.session,o=d.opt||{},id='m-'+encodeURIComponent(d.name).replace(/%/g,'');
-  const ls=[...new Set(d.cards.map(c=>c.l).filter(Boolean))];
-  const sel=(k,opts,v)=>opts.map(([val,t])=>`<option value="${esc(val)}"${String(v)===String(val)?' selected':''}>${esc(t)}</option>`).join('');
+  const open=expanded.has(d.name),s=d.session,o=d.opt||{},id='m-'+encodeURIComponent(d.name).replace(/%/g,''),L=langOf(d);
+  const sel=(opts,v)=>opts.map(([val,t])=>`<option value="${esc(val)}"${String(v)===String(val)?' selected':''}>${esc(t)}</option>`).join('');
   return `<section class="mod${open?' open':''}" data-deck="${esc(d.name)}">
     <button class="mhead" data-act="toggle" aria-expanded="${open}" aria-controls="${id}">
       <span class="mtitle">${esc(d.name)}${I.chevR}</span>
-      <span class="msub">${d.cards.length} Vokabeln${s?` · Runde offen (${s.i} von ${s.ids.length})`:''}</span>
+      <span class="msub">${esc(L)} · ${voc(d.cards.length)}${s?` · Runde offen (${s.i} von ${s.ids.length})`:''}</span>
       ${prog(d.cards)}
     </button>
     <button class="more" data-act="more" aria-label="Aktionen für ${esc(d.name)}" aria-haspopup="menu" aria-expanded="false">${I.more}</button>
     ${open?`<div class="mbody" id="${id}">${legend(d.cards)}
       <div class="group">
-        ${ls.length?`<label class="grow"><span>Lektion</span><select data-k="l">${sel('l',[['','Alle'],...ls.map(l=>[l,lab(l)])],o.l??'')}</select></label>`:''}
-        <label class="grow"><span>Karten</span><select data-k="n">${sel('n',[['10','10'],['20','20'],['50','50'],['0','Alle']],o.n??'20')}</select></label>
-        <label class="grow"><span>Richtung</span><select data-k="dir">${sel('dir',[['nl','NL → DE'],['de','DE → NL']],d.dir)}</select></label>
+        ${lessons(d).length>1?`<button class="grow pickrow" data-act="lessons" aria-haspopup="dialog"><span>Lektionen</span><span class="val"><span>${esc(chosenText(d))}</span>${I.chevR}</span></button>`:''}
+        <label class="grow"><span>Karten</span><select data-k="n">${sel([['10','10'],['20','20'],['50','50'],['0','Alle']],o.n??'20')}</select></label>
+        <button class="grow pickrow" data-act="dir" aria-haspopup="menu" aria-expanded="false"><span>Richtung</span><span class="val"><span>${esc(d.dir==='de'?'Deutsch → '+shortLang(L):shortLang(L)+' → Deutsch')}</span>${I.chevD}</span></button>
       </div>
       ${s?`<button class="btn primary" data-act="resume">Weiterlernen (${s.i} von ${s.ids.length})</button><button class="btn sec" data-act="start">Los!</button><p class="hint">„Los!“ startet eine neue Runde.</p>`
          :`<button class="btn primary" data-act="start">Los!</button>`}
     </div>`:''}
   </section>`;
+}
+// Mehrfachauswahl der Lektionen (Liste mit Häkchen)
+function lessonSheet(name){
+  const d=db.decks[name],ls=lessons(d),cur=new Set(chosen(d).length?chosen(d):ls);
+  const cnt=l=>d.cards.filter(c=>c.l===l).length;
+  openSheet('Lektionen',`<div class="group checks" id="lpick">
+      <label class="grow chk"><span><b>Alle Lektionen</b></span><input type="checkbox" id="lall"></label>
+      ${ls.map((l,i)=>`<label class="grow chk"><span>${esc(lab(l))} <small class="muted">${cnt(l)}</small></span><input type="checkbox" data-i="${i}"${cur.has(l)?' checked':''}></label>`).join('')}</div>
+    <p class="muted">Dein Lernstand gilt für die ganze Liste – egal, welche Lektionen du gerade auswählst.</p>`,{right:'<button class="r" id="ldone">Fertig</button>'});
+  const boxes=[...sheet.querySelectorAll('[data-i]')],all=$('#lall'),sync=()=>{all.checked=boxes.every(b=>b.checked);all.indeterminate=!all.checked&&boxes.some(b=>b.checked);$('#ldone').disabled=!boxes.some(b=>b.checked)};
+  all.onchange=()=>{boxes.forEach(b=>b.checked=all.checked);sync()};boxes.forEach(b=>b.onchange=sync);sync();
+  $('#ldone').onclick=()=>{const pick=boxes.filter(b=>b.checked).map(b=>ls[+b.dataset.i]);(d.opt||(d.opt={})).ls=pick.length===ls.length?[]:pick;delete d.opt.l;save();closeSheet();home()};
 }
 function home(){view='home';closeMenu();
   const decks=Object.values(db.decks);
@@ -484,48 +551,50 @@ function home(){view='home';closeMenu();
     <button class="btn plain" data-act="sample">Beispielliste ausprobieren</button></div>`}
   <p class="foot">Dein Lernstand bleibt nur auf diesem Gerät.<br>
     <a href="anleitung.html">Anleitung</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="impressum.html">Impressum</a> · <a href="https://github.com/mllsm66/woordjes-app" target="_blank" rel="noopener">GitHub</a><br>
-    © 2026 · Alle Rechte vorbehalten</p>`;
+    © 2026 · Alle Rechte vorbehalten · Version ${VERSION}</p>`;
 }
 
 // ---------- Lernen ----------
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
-function start(name,ids,l){const d=db.decks[name],o=d.opt||{};
-  if(!ids){l=o.l||'';const max=+(o.n??20);
-    const pool=d.cards.map((c,i)=>i).filter(i=>!l||d.cards[i].l===l);
+function start(name,ids,ls){const d=db.decks[name],o=d.opt||{};
+  if(!ids){ls=chosen(d);const max=+(o.n??20),set=new Set(ls);
+    const pool=d.cards.map((c,i)=>i).filter(i=>!set.size||set.has(d.cards[i].l));
     ids=shuffle(pool.filter(i=>status(d.cards[i])!=='sicher')).concat(shuffle(pool.filter(i=>status(d.cards[i])==='sicher')));
     if(max)ids=ids.slice(0,max)}
   if(!ids.length)return toast('Keine Karten in dieser Auswahl.');
-  d.session={ids,i:0,ok:[],bad:[],l:l||''};save();study(name)}
-// Artikel: het ≙ das, de ≙ der/die. Weicht das ab, wird es nach dem Aufdecken markiert.
+  d.session={ids,i:0,ok:[],bad:[],ls:ls||[]};save();study(name)}
+// Artikel (nur Niederländisch): het ≙ das, de ≙ der/die. Weicht das ab, wird es nach dem Aufdecken markiert.
 const artNL=w=>(w.match(/^(de|het)\s/i)||[])[1]?.toLowerCase(),artDE=w=>(w.match(/^(der|die|das)\s/i)||[])[1]?.toLowerCase();
 const artDiff=c=>{const n=artNL(c.q),d=artDE(c.a);return !!(n&&d&&(n==='het')!==(d==='das'))};
 const withArt=(w,on)=>on?w.replace(/^(\S+)(\s)/,(m,a,sp)=>`<mark class="art">${esc(a)}</mark>${sp}`).replace(/^(<mark[^>]*>.*?<\/mark>\s)(.*)$/s,(m,a,rest)=>a+esc(rest)):esc(w);
+const ex=(t,label)=>t?`<span class="note ex"><small>${esc(label)}</small>${esc(t)}</span>`:'';
 function study(name){view='study';const d=db.decks[name],s=d.session;if(s.i>=s.ids.length)return summary(name);
-  const c=d.cards[s.ids[s.i]],nl=d.dir==='nl',diff=artDiff(c);let shown=false;
-  // Notiz gehört zur niederländischen Seite: bei NL → DE sofort sichtbar, bei DE → NL erst mit der Antwort
-  const note=c.m?`<span class="note"><small>Notiz</small>${esc(c.m)}</span>`:'';
+  const c=d.cards[s.ids[s.i]],fwd=d.dir==='nl',L=langOf(d),diff=isNL(L)&&artDiff(c);let shown=false;
+  // Beispielsatz der Frage-Sprache steht vorn, der der Antwort-Sprache und die Notiz kommen beim Aufdecken
+  const qEx=fwd?ex(c.x,'Beispiel'):ex(c.y,'Beispiel'),aEx=fwd?ex(c.y,'Beispiel'):ex(c.x,'Beispiel');
   app.innerHTML=`<div class="top"><button class="back" data-act="home">${I.chevL}<span>Zurück zum Hauptmenü</span></button><span class="muted">${s.i+1} / ${s.ids.length}</span></div>
   <div class="pbar"><i style="width:${s.i/s.ids.length*100}%"></i></div>
   <button class="flash" id="card" aria-live="polite">
-    <span class="lang">${nl?'Niederländisch':'Deutsch'}${c.l?' · '+esc(lab(c.l)):''}</span>
+    <span class="lang">${esc(fwd?L:'Deutsch')}${c.l?' · '+esc(lab(c.l)):''}</span>
     <span class="rep">${c.n?c.n+'. Wiederholung':'Zum ersten Mal'}</span>
-    <span class="word" id="qword">${esc(nl?c.q:c.a)}</span>${nl?note:''}
+    <span class="word" id="qword">${esc(fwd?c.q:c.a)}</span>${qEx}
     <span class="muted" id="hint">Antippen zum Aufdecken</span>
   </button>
   <div class="grade"><button class="no" disabled>✗ Nicht gewusst</button><button class="yes" disabled>✓ Gewusst</button></div>`;
   $('#card').onclick=()=>{if(shown)return;shown=true;$('#card').classList.add('open');
-    if(diff)$('#qword').innerHTML=withArt(nl?c.q:c.a,true);
-    $('#hint').outerHTML=`<span class="ans"><span class="lang">${nl?'Deutsch':'Niederländisch'}</span><b>${withArt(nl?c.a:c.q,diff)}</b>${diff?`<span class="artdiff">Anderer Artikel als im Deutschen</span>`:''}${nl?'':note}</span>`;
+    if(diff)$('#qword').innerHTML=withArt(fwd?c.q:c.a,true);
+    $('#hint').outerHTML=`<span class="ans"><span class="lang">${esc(fwd?'Deutsch':L)}</span><b>${withArt(fwd?c.a:c.q,diff)}</b>${diff?`<span class="artdiff">Anderer Artikel als im Deutschen</span>`:''}${aEx}${c.m?`<span class="note"><small>Notiz</small>${esc(c.m)}</span>`:''}</span>`;
     document.querySelectorAll('.grade button').forEach(b=>b.disabled=false)};
   $('.no').onclick=()=>grade(name,0);$('.yes').onclick=()=>grade(name,1)}
 function grade(name,ok){const d=db.decks[name],s=d.session,id=s.ids[s.i],c=d.cards[id];
   c.n++;c.b=ok?Math.min(c.b+1,3):0;(ok?s.ok:s.bad).push(id);s.i++;save();study(name)}
 function summary(name){view='summary';const d=db.decks[name],s=d.session,tot=s.ok.length+s.bad.length,pct=tot?Math.round(s.ok.length/tot*100):0;
-  const sure=s.ids.filter(i=>status(d.cards[i])==='sicher').length,l=s.l;lastBad={name,ids:s.bad.slice(),l};
-  const allSure=d.cards.filter(c=>!l||c.l===l).every(c=>status(c)==='sicher');
+  const ls=s.ls||(s.l?[s.l]:[]),set=new Set(ls),sure=s.ids.filter(i=>status(d.cards[i])==='sicher').length;lastBad={name,ids:s.bad.slice(),ls};
+  const what=ls.length===1?esc(labQ(ls[0])):ls.length?'die ausgewählten Lektionen':'die Runde';
+  const allSure=d.cards.filter(c=>!set.size||set.has(c.l)).every(c=>status(c)==='sicher');
   d.session=null;save();
-  app.innerHTML=`<h1 class="cheer">🎉 Super! Du hast ${l?esc(labQ(l)):'die Runde'} abgeschlossen!</h1>
-  ${allSure?`<div class="box" style="text-align:center;font-size:20px;font-weight:600">🥳 Alle Vokabeln${l?' aus '+esc(labQ(l)):''} sitzen jetzt sicher!</div>`:''}
+  app.innerHTML=`<h1 class="cheer">🎉 Super! Du hast ${what} abgeschlossen!</h1>
+  ${allSure?`<div class="box" style="text-align:center;font-size:20px;font-weight:600">🥳 Alle Vokabeln${ls.length===1?' aus '+esc(labQ(ls[0])):ls.length?' dieser Lektionen':''} sitzen jetzt sicher!</div>`:''}
   <div class="box result"><div class="big">${pct}%</div><div class="wbar"></div><div class="muted">richtig in dieser Runde</div></div>
   <div class="box"><div class="legend" style="font-size:17px;color:var(--text);flex-direction:column;gap:8px">
     <span><span class="dot" style="background:var(--ok)"></span>${s.ok.length} gewusst</span>
@@ -540,44 +609,45 @@ let lastBad=null;
 const deckOf=el=>el.closest('[data-deck]')?.dataset.deck;
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const n=deckOf(el);
   ({toggle:()=>{expanded.has(n)?expanded.delete(n):expanded.add(n);home();document.querySelector(`[data-deck="${CSS.escape(n)}"] .mhead`)?.focus()},
-    more:()=>moreMenu(el,n),import:()=>importMenu(el),start:()=>start(n),resume:()=>study(n),home,
-    retry:()=>lastBad&&start(lastBad.name,lastBad.ids,lastBad.l),sample,howto:howtoSheet,
+    more:()=>moreMenu(el,n),import:()=>importMenu(el),start:()=>start(n),resume:()=>study(n),home,lessons:()=>lessonSheet(n),dir:()=>{const d=db.decks[n],L=langOf(d),set=v=>()=>{d.dir=v;save();home()};openMenu(el,[{label:L+' → Deutsch',icon:d.dir!=='de'?I.check:'',run:set('nl')},{label:'Deutsch → '+L,icon:d.dir==='de'?I.check:'',run:set('de')}])},
+    retry:()=>lastBad&&start(lastBad.name,lastBad.ids,lastBad.ls),sample,howto:howtoSheet,
     install:async()=>{if(installEvt){installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;home()}},
     hideInstall:()=>{db.hideInstall=true;save();home()}})[el.dataset.act]?.()});
 document.addEventListener('change',e=>{const k=e.target.dataset?.k,n=deckOf(e.target);if(!k||!n)return;const d=db.decks[n];
   if(k==='dir')d.dir=e.target.value;else(d.opt||(d.opt={}))[k]=e.target.value;save()});
 
-function sample(){importDeck('Beispiel',cleanRows(parseCSV(`Niederländisch;Deutsch;Lektion;Notiz
-de fiets;das Fahrrad;1;Ik ga met de fiets naar school.
-het huis;das Haus;1;
-lekker;lecker;1;Wird auch für „schön, angenehm“ benutzt.
-de stoel;der Stuhl;1;
-de auto;das Auto;1;Ik ga met de auto naar Venlo.
-gaan;gehen;1;Hij is naar huis gegaan.
-de winkel;das Geschäft;Einkaufen;
-gezellig;gemütlich;Einkaufen;Typisch niederländisch, kaum zu übersetzen.
-duur;teuer;Einkaufen;
-goedkoop;billig;Einkaufen;
-de kassa;die Kasse;Einkaufen;`)))}
+function sample(){importDeck('Beispiel',{lang:DEF_LANG,rows:[
+  ['de fiets','das Fahrrad','Lektion 1','Ik ga met de fiets naar school.','Ich fahre mit dem Fahrrad zur Schule.'],
+  ['het huis','das Haus','Lektion 1','Ons huis is groot.','Unser Haus ist groß.'],
+  ['gaan','gehen','Lektion 1','Hij is naar huis gegaan.','Er ist nach Hause gegangen.','Unregelmäßig: ging – gegaan'],
+  ['lekker','lecker','Lektion 1','Lekker weer vandaag!','Schönes Wetter heute!','Auch für „schön, angenehm“'],
+  ['de auto','das Auto','Lektion 1','Ik ga met de auto naar Venlo.','Ich fahre mit dem Auto nach Venlo.'],
+  ['de winkel','das Geschäft','Einkaufen','De winkel is dicht.','Das Geschäft ist geschlossen.'],
+  ['gezellig','gemütlich','Einkaufen','Het was erg gezellig.','Es war sehr gemütlich.','Typisch niederländisch – kaum zu übersetzen'],
+  ['duur','teuer','Einkaufen','Dat is te duur.','Das ist zu teuer.'],
+  ['goedkoop','billig','Einkaufen'],
+  ['de kassa','die Kasse','Einkaufen','Betaal bij de kassa.','Bezahle an der Kasse.']
+].map(([q,a,l,x='',y='',m=''])=>({q,a,l,x,y,m}))})}
 
 // ---------- Link geöffnet? ----------
 async function openedLink(){
   if(!location.hash.startsWith('#l='))return home();
   const link=location.href;history.replaceState(null,'',location.pathname);
   let p;try{p=await readLink(link)}catch{toast('Dieser Link ist beschädigt.');return home()}
-  if(!sepStore)return importDeck(p.name,p.rows); // Android/Windows: Browser und App teilen sich den Speicher
+  if(!sepStore)return importDeck(p.name,p,'merge'); // Android/Windows: Browser und App teilen sich den Speicher
   view='link';
   app.innerHTML=`<header class="bar"><div class="brand">${MARK}<h1>Neue Liste</h1></div></header>
-  <div class="box"><h2>${esc(p.name)}</h2><div class="muted">${p.rows.length} Vokabeln</div></div>
+  <div class="box"><h2>${esc(p.name)}</h2><div class="muted">${esc(p.lang)} · ${voc(p.rows.length)}</div></div>
   <div class="box"><h2>So kommt sie in deine App</h2><ol class="plain">
     <li><button class="btn primary" id="cp">${I.copy}Link kopieren</button></li>
     <li>Noch keine App? <button class="plain" data-act="howto" style="text-decoration:underline">So installierst du Woordjes</button></li>
     <li>Woordjes ${macSafari?'im Dock':'vom Home-Bildschirm'} öffnen</li>
     <li>Oben rechts <b>Liste importieren</b> → <b>Aus Link importieren</b> → einfügen → <b>Hinzufügen</b></li></ol></div>
   <button class="btn sec" id="here">Stattdessen hier im Browser lernen</button>`;
-  $('#cp').onclick=()=>copy(link);$('#here').onclick=()=>importDeck(p.name,p.rows);
+  $('#cp').onclick=()=>copy(link);$('#here').onclick=()=>importDeck(p.name,p,'merge');
 }
 openedLink();
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#l='))openedLink()});
 }
 </script>
 </body>
