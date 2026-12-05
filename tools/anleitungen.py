@@ -107,7 +107,7 @@ GUIDES = {
 }
 
 LEARN = [
- ('Runde starten', 'Eine Liste antippen, damit sie aufklappt. Lektion, Anzahl der Karten und Richtung wählen, dann „Los!“.', key('Los!', primary=True)),
+ ('Runde starten', 'Eine Liste antippen, damit sie aufklappt. Lektionen wählen (auch mehrere), dazu Anzahl der Karten und Richtung, dann „Los!“.', key('Los!', primary=True)),
  ('Karte aufdecken', 'Überlege dir die Übersetzung und tippe dann auf die Karte. Oben siehst du, zum wievielten Mal die Vokabel dran ist.', key('Antippen')),
  ('Ehrlich bewerten', 'Wusstest du es? Dann „Gewusst“, sonst „Nicht gewusst“. Eine Vokabel ist <b>sicher</b>, wenn du sie dreimal hintereinander gewusst hast.', key('✗ Nicht gewusst') + key('✓ Gewusst')),
  ('Auswertung', 'Am Ende siehst du dein Ergebnis und kannst die falschen Karten direkt wiederholen. Mit „Zurück zum Hauptmenü“ kannst du jederzeit aufhören und später weitermachen.', key('Falsche wiederholen', primary=True)),

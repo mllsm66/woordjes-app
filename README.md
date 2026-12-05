@@ -12,6 +12,7 @@ ohne App Store, ohne Konto und ohne Server.
   <img src="docs/screenshots/auswertung.png" width="190" alt="Auswertung nach einer Runde">
 </p>
 <p>
+  <img src="docs/screenshots/lektionen.png" width="190" alt="Mehrere Lektionen auswählen">
   <img src="docs/screenshots/importieren.png" width="190" alt="Menü „Liste importieren“">
   <img src="docs/screenshots/menue.png" width="190" alt="Menü einer Liste: Bearbeiten, Teilen, Löschen">
   <img src="docs/screenshots/teilen.png" width="190" alt="Liste als Link teilen">
@@ -30,32 +31,34 @@ ohne App Store, ohne Konto und ohne Server.
 2. Neue Lektion von der Lehrkraft: Link in Teams antippen.
    Auf iPhone und Mac zusätzlich „Link kopieren“ → in der App oben rechts
    **Liste importieren → Aus Link importieren** → einfügen.
-3. Liste antippen, Lektion wählen, **Los!** – Karte antippen und mit **✓ Gewusst** oder **✗ Nicht gewusst** bewerten.
+3. Liste antippen, Lektionen wählen (auch mehrere), **Los!** – Karte antippen und mit **✓ Gewusst** oder **✗ Nicht gewusst** bewerten.
 
 Eine Vokabel ist **sicher**, wenn sie dreimal hintereinander gewusst wurde.
 
 ## Für Lehrkräfte
 
-1. Vokabeln in die [Excel-Vorlage](woordjes-vorlage.xlsx) eintragen:
+1. Vokabeln in die [Excel-Vorlage](woordjes-vorlage.xlsx) eintragen. **Jedes Tabellenblatt ist eine Lektion**, der Blattname wird zum Lektionsnamen.
 
-   | Niederländisch | Deutsch | Lektion | Notiz |
-   |---|---|---|---|
-   | gaan | gehen | 1 | Hij is naar huis gegaan. |
-   | duur | teuer | Einkaufen | |
+   | Niederländisch | Deutsch | Beispielsatz Niederländisch | Beispielsatz Deutsch | Notiz |
+   |---|---|---|---|---|
+   | gaan | gehen | Hij is naar huis gegaan. | Er ist nach Hause gegangen. | ging – gegaan |
 
-   *Lektion* ist eine Nummer oder ein Name. *Notiz* ist optional und erscheint beim Aufdecken unter der Antwort.
+   Die Überschrift in A1 legt die Sprache fest (z. B. *Englisch* oder *Französisch*). Beispielsätze und Notiz sind optional.
+   Ältere Dateien mit der Spalte *Lektion* funktionieren weiterhin.
 2. Als **.xlsx** speichern (CSV geht auch). Der Dateiname wird zum Namen der Liste.
 3. In der App **Liste importieren → Aus Datei importieren**.
-4. Bei der Liste **⋯ → Als Link teilen → Link kopieren** und in Teams einfügen.
-   Dort erscheint er als „Woordjes: *Listenname*“.
-5. Korrekturen direkt in der App: **⋯ → Bearbeiten**, danach neu teilen. Der Lernstand der Schüler bleibt erhalten.
+4. Bei der Liste **⋯ → Als Link teilen**, auf Wunsch nur einzelne Lektionen, und in Teams einfügen.
+   Ein Link mit demselben Listennamen ergänzt bei den Schülern die vorhandene Liste – der Lernstand bleibt.
+5. Neue Lektionen: **⋯ → Aus Datei ergänzen**. Korrekturen: **⋯ → Bearbeiten**.
+
+Die Änderungen je Version stehen im [CHANGELOG](CHANGELOG.md).
 
 ## Datenschutz und Sicherheit
 
 - **Keine Konten, kein Tracking, keine Cookies.** Der Lernstand liegt nur auf dem jeweiligen Gerät.
 - Die Vokabelliste steckt komprimiert im Link (nach dem `#`). Dieser Teil wird nie an den Webserver übertragen.
 - Eine Content-Security-Policy verhindert, dass die App Daten an fremde Server sendet oder fremden Code lädt.
-- Keine externen Bibliotheken; auch der Excel-Import ist eingebaut.
+- Keine externen Bibliotheken; auch der Excel-Import ist eingebaut. Dateien und Links werden auf Größe begrenzt geprüft, Inhalte immer nur als Text angezeigt.
 
 ## Urheberrecht
 
